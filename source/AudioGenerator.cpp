@@ -170,3 +170,20 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
     
     return paContinue;
 }
+
+void AudioGenerator::noteOn(int noteNumber) {
+    // Calcul de la fréquence selon la formule : fréquence = 220 * 2^(numeroNote/12.0)
+    float freq = 220.0f * std::pow(2.0f, noteNumber / 12.0f);
+    setFrequency(freq);
+    
+    // Active uniquement OSC1 s'il n'est pas déjà actif
+    if (!isOsc1Enabled()) setOsc1Enabled(true);
+    
+    // Déclenche l'enveloppe
+    envelope->noteOn();
+}
+
+void AudioGenerator::noteOff() {
+    // Déclenche la phase de release de l'enveloppe
+    envelope->noteOff();
+}

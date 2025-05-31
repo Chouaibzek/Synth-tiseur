@@ -9,7 +9,8 @@ MainWindow::MainWindow()
     : window(nullptr)
     , renderer(nullptr)
     , running(false)
-    , audioRunning(false) {
+    , audioRunning(false)
+    , currentNote(-1) {
 }
 
 MainWindow::~MainWindow() {
@@ -105,13 +106,40 @@ void MainWindow::processEvents() {
             case SDL_EVENT_QUIT:
                 running = false;
                 break;
+            
+            case SDL_EVENT_KEY_DOWN:
+                if (!event.key.repeat) {
+                    // Cherche si la touche correspond à une note
+                    for (int i = 0; i < NUM_KEYS; i++) {
+                        if (event.key.scancode == KEY_MAPPINGS[i]) {
+                            if (currentNote != i) {
+                                if (currentNote != -1) {
+                                    audioGenerator.noteOff();
+                                }
+                                currentNote = i;
+                                audioGenerator.noteOn(i);
+                            }
+                            break;
+                        }
+                    }
+                }
+                break;
+            
+            case SDL_EVENT_KEY_UP:
+                // Vérifie si c'est la touche actuellement jouée qui est relâchée
+                for (int i = 0; i < NUM_KEYS; i++) {
+                    if (event.key.scancode == KEY_MAPPINGS[i] && currentNote == i) {
+                        audioGenerator.noteOff();
+                        currentNote = -1;
+                        break;
+                    }
+                }
+                break;
+                
             case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
                 if (event.window.windowID == SDL_GetWindowID(window)) {
                     running = false;
                 }
-                break;
-            case SDL_EVENT_WINDOW_RESIZED:
-                // Handle window resize if needed
                 break;
         }
     }
@@ -310,7 +338,62 @@ void MainWindow::renderSynthesizerUI() {
     ImGui::PopItemWidth();
     ImGui::EndDisabled();
     
+    renderVirtualKeyboard();
+    
     ImGui::End();
+}
+
+void MainWindow::renderVirtualKeyboard() {
+    ImGui::Separator();
+    ImGui::Text("Clavier Virtuel");
+    
+    // Calcul de la largeur totale disponible
+    float availWidth = ImGui::GetContentRegionAvail().x;
+    float buttonWidth = (availWidth - (NUM_KEYS - 1) * ImGui::GetStyle().ItemSpacing.x) / NUM_KEYS;
+    
+    for (int i = 0; i < NUM_KEYS; i++) {
+        if (i > 0) ImGui::SameLine();
+        
+        // Crée un ID unique pour chaque bouton
+        ImGui::PushID(i);
+        
+        // Détermine si c'est une note dièse (noire)
+        bool isSharpNote = (i == 1 || i == 3 || i == 6 || i == 8 || i == 10);
+        ImVec4 buttonColor = isSharpNote ? ImVec4(0.2f, 0.2f, 0.2f, 1.0f) : ImVec4(0.9f, 0.9f, 0.9f, 1.0f);
+        ImVec4 textColor = isSharpNote ? ImVec4(0.9f, 0.9f, 0.9f, 1.0f) : ImVec4(0.1f, 0.1f, 0.1f, 1.0f);
+        
+        ImGui::PushStyleColor(ImGuiCol_Button, buttonColor);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(buttonColor.x * 1.1f, buttonColor.y * 1.1f, buttonColor.z * 1.1f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(buttonColor.x * 0.9f, buttonColor.y * 0.9f, buttonColor.z * 0.9f, 1.0f));
+        ImGui::PushStyleColor(ImGuiCol_Text, textColor);
+        
+        // Définit la largeur du bouton
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 20));
+        
+        // Affiche le numéro de la touche (0 à 11)
+        char buttonLabel[4];
+        snprintf(buttonLabel, sizeof(buttonLabel), "%d", i);
+        
+        if (ImGui::Button(buttonLabel, ImVec2(buttonWidth, 0))) {
+            // Gestion du clic sur une note
+            if (currentNote != i) {
+                if (currentNote != -1) {
+                    audioGenerator.noteOff();
+                }
+                currentNote = i;
+                audioGenerator.noteOn(i);
+            }
+        }
+        else if (ImGui::IsItemDeactivated() && currentNote == i) {
+            // Relâchement de la note
+            audioGenerator.noteOff();
+            currentNote = -1;
+        }
+        
+        ImGui::PopStyleVar();
+        ImGui::PopStyleColor(4);
+        ImGui::PopID();
+    }
 }
 
 void MainWindow::shutdown() {

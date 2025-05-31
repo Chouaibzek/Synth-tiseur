@@ -61,6 +61,15 @@ public:
     void setDelayMix(float mix) { delay->setMix(mix); }
     float getDelayMix() const { return delay->getMix(); }
 
+    // Contrôle des notes
+    void noteOn(int noteNumber);
+    void noteOff();
+
+    // Conversion note MIDI vers fréquence
+    static float noteToFrequency(int noteNumber) {
+        return 440.0f * std::pow(2.0f, (noteNumber - 69) / 12.0f);
+    }
+
 private:
     bool isAnyOscillatorEnabled() const {
         return oscillator1->isEnabled() || oscillator2->isEnabled();

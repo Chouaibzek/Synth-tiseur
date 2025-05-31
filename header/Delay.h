@@ -23,13 +23,11 @@ private:
     std::atomic<float> mix;        // [0-1]
     
     std::vector<float> delayBuffer;  // Buffer circulaire pour le delay
+    size_t readPos;                  // Position de lecture dans le buffer
     size_t writePos;                 // Position d'écriture dans le buffer
-    size_t maxDelaySamples;         // Taille maximale du delay en samples
-    
-    float lastDelayTime;            // Pour l'interpolation des changements de delay
-    float previousDelayedSample[2]; // Pour le filtre passe-bas [L,R]
+    size_t bufferSize;              // Taille du buffer circulaire
+    double currentTimeInSeconds;    // Temps courant basé sur les samples
     
     void ensureBufferSize(size_t size);
-    float interpolateDelaySample(float* buffer, size_t readPos, size_t totalSamples, size_t channel);
-    float applyLowPassFilter(float input, size_t channel);
+    size_t calculateDelayLength(float sampleRate) const;
 };
