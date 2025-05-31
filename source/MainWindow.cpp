@@ -1,0 +1,240 @@
+//
+// Created by choua on 31-05-25.
+//
+
+#include "../header/MainWindow.h"
+#include <stdexcept>
+
+MainWindow::MainWindow() 
+    : window(nullptr)
+    , renderer(nullptr)
+    , running(false)
+    , audioRunning(false) {
+}
+
+MainWindow::~MainWindow() {
+    shutdown();
+}
+
+bool MainWindow::initialize() {
+    // Initialize SDL with required subsystems
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "SDL initialization failed: %s", SDL_GetError());
+        return false;
+    }
+
+    // Set SDL hint for video driver if needed
+    SDL_SetHint(SDL_HINT_RENDER_DRIVER, "direct3d11");
+
+    // Create window with proper flags
+    window = SDL_CreateWindow("Audio Synthesizer",
+                            WINDOW_WIDTH, 
+                            WINDOW_HEIGHT,
+                            SDL_WINDOW_RESIZABLE | 
+                            SDL_WINDOW_HIGH_PIXEL_DENSITY | 
+                            SDL_WINDOW_MAXIMIZED);
+    if (!window) {
+        SDL_LogError(SDL_LOG_CATEGORY_VIDEO, "Window creation failed: %s", SDL_GetError());
+        return false;
+    }
+
+    // Create renderer with proper flags
+    renderer = SDL_CreateRenderer(window, nullptr);
+    if (!renderer) {
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER, "Renderer creation failed: %s", SDL_GetError());
+        SDL_DestroyWindow(window);
+        window = nullptr;
+        return false;
+    }
+
+    // Initialize ImGui
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    ImGui::StyleColorsDark();
+
+    // Initialize ImGui SDL3 backend
+    if (!ImGui_ImplSDL3_InitForSDLRenderer(window, renderer)) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "ImGui SDL3 initialization failed");
+        return false;
+    }
+
+    // Initialize ImGui Renderer backend
+    if (!ImGui_ImplSDLRenderer3_Init(renderer)) {
+        SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "ImGui SDL3 Renderer initialization failed");
+        ImGui_ImplSDL3_Shutdown();
+        return false;
+    }
+
+    // Initialize audio - Note: We don't initialize audio here anymore
+    // It will be initialized when the user clicks the Start button
+    running = true;
+    return true;
+}
+
+void MainWindow::run() {
+    while (running) {
+        processEvents();
+        
+        // Start ImGui frame
+        ImGui_ImplSDLRenderer3_NewFrame();
+        ImGui_ImplSDL3_NewFrame();
+        ImGui::NewFrame();
+
+        // Render UI
+        renderSynthesizerUI();
+
+        // Rendering
+        ImGui::Render();
+        SDL_SetRenderDrawColor(renderer, 64, 64, 64, 255);
+        SDL_RenderClear(renderer);
+        
+        // Correction de l'appel au rendu ImGui
+        ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
+        SDL_RenderPresent(renderer);
+    }
+}
+
+void MainWindow::processEvents() {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+        ImGui_ImplSDL3_ProcessEvent(&event);
+        
+        switch (event.type) {
+            case SDL_EVENT_QUIT:
+                running = false;
+                break;
+            case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+                if (event.window.windowID == SDL_GetWindowID(window)) {
+                    running = false;
+                }
+                break;
+            case SDL_EVENT_WINDOW_RESIZED:
+                // Handle window resize if needed
+                break;
+        }
+    }
+}
+
+void MainWindow::renderSynthesizerUI() {
+    // Utiliser toute la fenêtre pour l'interface
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->Pos);
+    ImGui::SetNextWindowSize(viewport->Size);
+    
+    ImGui::Begin("Synthesizer Controls", nullptr, 
+                 ImGuiWindowFlags_NoDecoration | 
+                 ImGuiWindowFlags_NoMove | 
+                 ImGuiWindowFlags_NoResize | 
+                 ImGuiWindowFlags_NoBringToFrontOnFocus |
+                 ImGuiWindowFlags_NoBackground);
+    
+    // Centrer le bouton Start/Stop
+    float windowWidth = ImGui::GetWindowWidth();
+    float windowHeight = ImGui::GetWindowHeight();
+    float buttonWidth = windowWidth * 0.4f;
+    float buttonHeight = 60.0f;
+    
+    // Ajouter un espace en haut
+    ImGui::SetCursorPosY(windowHeight * 0.1f);
+    
+    // Centrer le bouton
+    ImGui::SetCursorPosX((windowWidth - buttonWidth) * 0.5f);
+    if (ImGui::Button(audioRunning ? "Stop Audio" : "Start Audio", 
+                      ImVec2(buttonWidth, buttonHeight))) {
+        if (!audioRunning) {
+            if (audioGenerator.init()) {
+                audioRunning = true;
+                SDL_LogInfo(SDL_LOG_CATEGORY_AUDIO, "Audio started successfully");
+            } else {
+                SDL_LogError(SDL_LOG_CATEGORY_AUDIO, "Failed to start audio");
+            }
+        } else {
+            audioGenerator.close();
+            audioRunning = false;
+            SDL_LogInfo(SDL_LOG_CATEGORY_AUDIO, "Audio stopped");
+        }
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+    ImGui::Spacing();
+    ImGui::Spacing();
+    
+    // Contrôles audio dans une zone centrale
+    ImGui::BeginDisabled(!audioRunning);
+    
+    float controlWidth = windowWidth * 0.7f;
+    float controlHeight = 50.0f;
+    
+    // Centrer les contrôles
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    
+    ImGui::PushItemWidth(controlWidth);
+    
+    // Oscillator controls
+    static bool osc1Enabled = true;
+    static bool osc2Enabled = false;
+    
+    float checkboxWidth = controlWidth * 0.4f;
+    ImGui::SetCursorPosX((windowWidth - checkboxWidth * 2 - 20) * 0.5f);
+    
+    if (ImGui::Checkbox("OSC1", &osc1Enabled)) {
+        audioGenerator.setOsc1Enabled(osc1Enabled);
+    }
+    ImGui::SameLine();
+    if (ImGui::Checkbox("OSC2", &osc2Enabled)) {
+        audioGenerator.setOsc2Enabled(osc2Enabled);
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+    
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    static float frequency = 440.0f;
+    if (ImGui::SliderFloat("Frequency (Hz)", &frequency, 20.0f, 2000.0f, "%.1f Hz")) {
+        audioGenerator.setFrequency(frequency);
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+    ImGui::Spacing();
+    
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    static float volume = 0.3f;
+    if (ImGui::SliderFloat("Volume", &volume, 0.0f, 1.0f, "%.2f")) {
+        audioGenerator.setVolume(volume);
+    }
+
+    ImGui::PopItemWidth();
+    ImGui::EndDisabled();
+    
+    ImGui::End();
+}
+
+void MainWindow::shutdown() {
+    if (audioRunning) {
+        audioGenerator.close();
+        audioRunning = false;
+    }
+
+    ImGui_ImplSDLRenderer3_Shutdown();
+    ImGui_ImplSDL3_Shutdown();
+    ImGui::DestroyContext();
+
+    if (renderer) {
+        SDL_DestroyRenderer(renderer);
+        renderer = nullptr;
+    }
+    
+    if (window) {
+        SDL_DestroyWindow(window);
+        window = nullptr;
+    }
+    
+    SDL_Quit();
+}
