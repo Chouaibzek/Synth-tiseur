@@ -151,9 +151,37 @@ void MainWindow::renderSynthesizerUI() {
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(15, 15));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10, 10));
     ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f);
-    ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.2f, 0.4f, 0.6f, 0.5f));
-    ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.3f, 0.5f, 0.7f, 0.5f));
-    ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.4f, 0.6f, 0.8f, 0.5f));
+    
+    // Échelles de police pour différents éléments
+    const float TITLE_SCALE = 1.8f;      // Titre principal
+    const float HEADER_SCALE = 1.4f;     // En-têtes des sections
+    const float CONTROL_SCALE = 1.3f;    // Contrôles et labels
+
+    // Couleurs du thème bleu très clair
+    const ImVec4 BACKGROUND_BLUE(0.85f, 0.90f, 0.95f, 1.0f);
+    const ImVec4 CONTROL_BLUE(0.95f, 0.98f, 1.0f, 1.0f);
+    const ImVec4 HOVER_BLUE(0.97f, 0.99f, 1.0f, 1.0f);
+    const ImVec4 ACTIVE_BLUE(0.93f, 0.96f, 1.0f, 1.0f);
+    const ImVec4 DARK_TEXT(0.1f, 0.1f, 0.1f, 1.0f);
+    const ImVec4 CHECKBOX_BLUE(0.65f, 0.75f, 0.95f, 1.0f);     // Checkbox plus foncé
+    const ImVec4 CHECKBOX_HOVER(0.70f, 0.80f, 0.97f, 1.0f);    // Hover un peu plus clair
+    const ImVec4 CHECKBOX_ACTIVE(0.60f, 0.70f, 0.90f, 1.0f);   // Active encore plus foncé
+
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, BACKGROUND_BLUE);
+    ImGui::PushStyleColor(ImGuiCol_FrameBg, CHECKBOX_BLUE);        // Fond des checkboxes
+    ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, CHECKBOX_HOVER);
+    ImGui::PushStyleColor(ImGuiCol_FrameBgActive, CHECKBOX_ACTIVE);
+    ImGui::PushStyleColor(ImGuiCol_SliderGrab, ACTIVE_BLUE);
+    ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, CONTROL_BLUE);
+    ImGui::PushStyleColor(ImGuiCol_CheckMark, DARK_TEXT);          // Coche en noir pour contraste
+    ImGui::PushStyleColor(ImGuiCol_Header, CONTROL_BLUE);
+    ImGui::PushStyleColor(ImGuiCol_HeaderHovered, HOVER_BLUE);
+    ImGui::PushStyleColor(ImGuiCol_HeaderActive, ACTIVE_BLUE);
+    ImGui::PushStyleColor(ImGuiCol_Text, DARK_TEXT);
+    ImGui::PushStyleColor(ImGuiCol_Button, CONTROL_BLUE);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, HOVER_BLUE);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ACTIVE_BLUE);
+    ImGui::PushStyleColor(ImGuiCol_PopupBg, CONTROL_BLUE);
 
     // Utiliser toute la fenêtre
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
@@ -167,18 +195,13 @@ void MainWindow::renderSynthesizerUI() {
 
     float windowWidth = ImGui::GetWindowWidth();
     float windowHeight = ImGui::GetWindowHeight();
-    float panelWidth = windowWidth * 0.8f;
     
-    // Titre centré avec police plus grande
-    ImGui::PushFont(ImGui::GetIO().Fonts->Fonts[0]);
-    float fontScale = 1.5f;
-    ImGui::SetWindowFontScale(fontScale);
+    // Titre principal avec police plus grande
+    ImGui::SetWindowFontScale(TITLE_SCALE);
     const char* title = "Virtual Synthesizer";
     float titleWidth = ImGui::CalcTextSize(title).x;
     ImGui::SetCursorPosX((windowWidth - titleWidth) * 0.5f);
     ImGui::Text("%s", title);
-    ImGui::SetWindowFontScale(1.2f); // Police légèrement plus grande pour le reste
-    ImGui::PopFont();
     
     ImGui::Spacing();
     ImGui::Spacing();
@@ -191,8 +214,10 @@ void MainWindow::renderSynthesizerUI() {
     }
     
     // Oscillators Section
+    ImGui::SetWindowFontScale(HEADER_SCALE);
     if (ImGui::CollapsingHeader("Oscillators", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.15f, 0.15f, 0.2f, 0.5f));
+        ImGui::SetWindowFontScale(CONTROL_SCALE);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, CONTROL_BLUE);
         ImGui::PushItemWidth(windowWidth * 0.4f);
         
         // OSC1 Controls
@@ -231,8 +256,10 @@ void MainWindow::renderSynthesizerUI() {
     ImGui::Spacing();
     
     // Envelope Section
+    ImGui::SetWindowFontScale(HEADER_SCALE);
     if (ImGui::CollapsingHeader("Envelope", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.15f, 0.2f, 0.15f, 0.5f));
+        ImGui::SetWindowFontScale(CONTROL_SCALE);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, CONTROL_BLUE);
         ImGui::PushItemWidth(windowWidth * 0.4f);
         
         float attack = audioGenerator.getAttackTime();
@@ -252,8 +279,10 @@ void MainWindow::renderSynthesizerUI() {
     ImGui::Spacing();
     
     // Filter Section
+    ImGui::SetWindowFontScale(HEADER_SCALE);
     if (ImGui::CollapsingHeader("Filter", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.2f, 0.15f, 0.15f, 0.5f));
+        ImGui::SetWindowFontScale(CONTROL_SCALE);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, CONTROL_BLUE);
         ImGui::PushItemWidth(windowWidth * 0.4f);
         
         float filterCutoff = audioGenerator.getFilterCutoff();
@@ -273,8 +302,10 @@ void MainWindow::renderSynthesizerUI() {
     ImGui::Spacing();
     
     // Delay Section
+    ImGui::SetWindowFontScale(HEADER_SCALE);
     if (ImGui::CollapsingHeader("Delay", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.15f, 0.15f, 0.2f, 0.5f));
+        ImGui::SetWindowFontScale(CONTROL_SCALE);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, CONTROL_BLUE);
         ImGui::PushItemWidth(windowWidth * 0.4f);
         
         float delayTime = audioGenerator.getDelayTime();
@@ -294,8 +325,10 @@ void MainWindow::renderSynthesizerUI() {
     ImGui::Spacing();
     
     // Master Section
+    ImGui::SetWindowFontScale(HEADER_SCALE);
     if (ImGui::CollapsingHeader("Master", ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.2f, 0.2f, 0.2f, 0.5f));
+        ImGui::SetWindowFontScale(CONTROL_SCALE);
+        ImGui::PushStyleColor(ImGuiCol_FrameBg, CONTROL_BLUE);
         ImGui::PushItemWidth(windowWidth * 0.4f);
         
         float frequency = audioGenerator.getFrequency();
@@ -312,12 +345,16 @@ void MainWindow::renderSynthesizerUI() {
         ImGui::PopStyleColor();
     }
     
-    // Clavier virtuel en bas
-    ImGui::SetCursorPosY(windowHeight - 150);
+    ImGui::Spacing();
+    
+    // Réinitialiser l'échelle de police pour le clavier virtuel
+    ImGui::SetWindowFontScale(1.0f);
+    
+    // Clavier virtuel
     renderVirtualKeyboard();
     
     ImGui::PopStyleVar(4);
-    ImGui::PopStyleColor(3);
+    ImGui::PopStyleColor(15);
     ImGui::End();
 }
 
@@ -328,44 +365,46 @@ void MainWindow::renderVirtualKeyboard() {
     ImGui::Text("Touches noires  : Z,E,T,Y,U");
     
     // Calcul de la largeur totale disponible
-    float availWidth = ImGui::GetContentRegionAvail().x;
+    float availWidth = ImGui::GetContentRegionAvail().x * 0.8f;
     float buttonWidth = (availWidth - (NUM_KEYS - 1) * ImGui::GetStyle().ItemSpacing.x) / NUM_KEYS;
+    
+    // Centrer les boutons
+    ImGui::SetCursorPosX((ImGui::GetWindowWidth() - availWidth) * 0.5f);
     
     // Noms des notes
     const char* noteNames[NUM_KEYS] = {
         "Do", "Do#", "Ré", "Ré#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"
     };
     
+    // Couleurs du thème bleu très clair
+    const ImVec4 CONTROL_BLUE(0.95f, 0.98f, 1.0f, 1.0f);    // Contrôles encore plus clairs
+    const ImVec4 HOVER_BLUE(0.97f, 0.99f, 1.0f, 1.0f);      // Hover presque blanc
+    const ImVec4 ACTIVE_BLUE(0.93f, 0.96f, 1.0f, 1.0f);     // Active légèrement plus foncé
+    const ImVec4 DARK_TEXT(0.1f, 0.1f, 0.1f, 1.0f);         // Texte presque noir
+    
     for (int i = 0; i < NUM_KEYS; i++) {
         if (i > 0) ImGui::SameLine();
         
         ImGui::PushID(i);
         
-        // Détermine si c'est une note dièse (noire)
-        bool isSharpNote = (i == 1 || i == 3 || i == 6 || i == 8 || i == 10);
-        ImVec4 buttonColor = isSharpNote ? ImVec4(0.2f, 0.2f, 0.2f, 1.0f) : ImVec4(0.9f, 0.9f, 0.9f, 1.0f);
-        ImVec4 textColor = isSharpNote ? ImVec4(0.9f, 0.9f, 0.9f, 1.0f) : ImVec4(0.1f, 0.1f, 0.1f, 1.0f);
+        ImGui::PushStyleColor(ImGuiCol_Button, CONTROL_BLUE);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, HOVER_BLUE);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ACTIVE_BLUE);
+        ImGui::PushStyleColor(ImGuiCol_Text, DARK_TEXT);
         
-        ImGui::PushStyleColor(ImGuiCol_Button, buttonColor);
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(buttonColor.x * 1.1f, buttonColor.y * 1.1f, buttonColor.z * 1.1f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(buttonColor.x * 0.9f, buttonColor.y * 0.9f, buttonColor.z * 0.9f, 1.0f));
-        ImGui::PushStyleColor(ImGuiCol_Text, textColor);
-        
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 20));
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 10));
         
         // Affiche le nom de la note
         if (ImGui::Button(noteNames[i], ImVec2(buttonWidth, 0))) {
-            // Note ON - Monophonique : arrête la note précédente si elle existe
             if (currentNote != i) {
                 if (currentNote != -1) {
                     audioGenerator.noteOff();
                 }
                 currentNote = i;
-                audioGenerator.noteOn(i);  // La formule 220 * 2^(n/12) est appliquée dans AudioGenerator
+                audioGenerator.noteOn(i);
             }
         }
         else if (ImGui::IsItemDeactivated() && currentNote == i) {
-            // Note OFF
             audioGenerator.noteOff();
             currentNote = -1;
         }
