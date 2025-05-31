@@ -65,6 +65,12 @@ public:
     void setReleaseTime(float seconds) { releaseTime = seconds; }
     float getReleaseTime() const { return releaseTime; }
 
+    // Contrôles du filtre
+    void setFilterCutoff(float cutoff);
+    float getFilterCutoff() const { return filterCutoff; }
+    void setFilterResonance(float resonance);
+    float getFilterResonance() const { return filterResonance; }
+
 private:
     PaStream* stream;
     bool initialized;
@@ -77,6 +83,14 @@ private:
     std::atomic<float> osc2Detune;
     std::atomic<Waveform> osc1Waveform;
     std::atomic<float> osc1FrequencyOffset;
+
+    // Paramètres du filtre
+    std::atomic<float> filterCutoff;
+    std::atomic<float> filterResonance;
+    float filterCoeff;
+    float filterFeedback;  // Pour la résonance
+    float lastSample[2];   // Pour le filtre, un par canal
+    float lastOutput[2];   // Pour la résonance
 
     // Paramètres d'enveloppe
     std::atomic<float> attackTime;

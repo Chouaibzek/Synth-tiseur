@@ -256,6 +256,27 @@ void MainWindow::renderSynthesizerUI() {
         audioGenerator.setVolume(volume);
     }
 
+    ImGui::Spacing();
+    ImGui::Spacing();
+    ImGui::Spacing();
+
+    // Contrôle du filtre passe-bas
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    float filterCutoff = audioGenerator.getFilterCutoff();
+    if (ImGui::SliderFloat("Filter Cutoff", &filterCutoff, 20.0f, 20000.0f, "%.1f Hz", ImGuiSliderFlags_Logarithmic)) {
+        audioGenerator.setFilterCutoff(filterCutoff);
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+
+    // Contrôle de la résonance du filtre
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    float filterResonance = audioGenerator.getFilterResonance();
+    if (ImGui::SliderFloat("Filter Resonance", &filterResonance, 0.0f, 1.0f, "%.3f")) {
+        audioGenerator.setFilterResonance(filterResonance);
+    }
+
     ImGui::PopItemWidth();
     ImGui::EndDisabled();
     

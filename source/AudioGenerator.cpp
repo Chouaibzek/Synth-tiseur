@@ -22,8 +22,14 @@ AudioGenerator::AudioGenerator()
     , osc1FrequencyOffset(0.0f)
     , attackTime(0.1f)
     , releaseTime(0.2f)
+    , filterCutoff(20000.0f)
+    , filterResonance(0.0f)
+    , filterCoeff(1.0f)
+    , filterFeedback(0.0f)
     , noteStartTime(std::chrono::steady_clock::now())
     , noteReleaseTime(std::nullopt) {
+    lastSample[0] = lastSample[1] = 0.0f;
+    lastOutput[0] = lastOutput[1] = 0.0f;
 }
 
 AudioGenerator::~AudioGenerator() {
@@ -39,6 +45,28 @@ void AudioGenerator::setFrequency(float freq) {
 void AudioGenerator::setVolume(float vol) {
     if (vol >= 0.0f && vol <= 1.0f) {
         volume = vol;
+    }
+}
+
+void AudioGenerator::setFilterCutoff(float cutoff) {
+    if (cutoff >= 20.0f && cutoff <= 20000.0f) {
+        filterCutoff = cutoff;
+        // Calcul du coefficient alpha pour le filtre passe-bas
+        float dt = 1.0f / SAMPLE_RATE;
+        float tau = 1.0f / (2.0f * M_PI * cutoff);
+        filterCoeff = dt / (tau + dt);  // alpha entre 0 et 1
+        
+        // Mise à jour du feedback de résonance
+        float resonance = filterResonance;
+        filterFeedback = resonance * (1.0f - filterCoeff);
+    }
+}
+
+void AudioGenerator::setFilterResonance(float resonance) {
+    if (resonance >= 0.0f && resonance <= 1.0f) {
+        filterResonance = resonance;
+        // Mise à jour du feedback de résonance
+        filterFeedback = resonance * (1.0f - filterCoeff);
     }
 }
 
@@ -117,84 +145,87 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
                           const PaStreamCallbackTimeInfo* timeInfo,
                           PaStreamCallbackFlags statusFlags,
                           void* userData) {
-    AudioGenerator* audio = static_cast<AudioGenerator*>(userData);
-    float* out = static_cast<float*>(outputBuffer);
+    auto* out = static_cast<float*>(outputBuffer);
+    auto* generator = static_cast<AudioGenerator*>(userData);
 
-    const float freq = audio->frequency;
-    const float vol = audio->volume;
-    const float osc1Freq = freq + audio->osc1FrequencyOffset;
-    const float phaseIncrement1 = osc1Freq / SAMPLE_RATE;
-    const float phaseIncrement2 = freq / SAMPLE_RATE;
-
-    // Calcul de l'enveloppe
-    float envelopeValue = 0.0f;
+    // Get current time for envelope calculations
     auto currentTime = std::chrono::steady_clock::now();
+    float envelope = 1.0f;
 
-    if (audio->osc1Enabled || audio->osc2Enabled) {
-        // Phase d'attaque
-        float elapsedTime = std::chrono::duration<float>(currentTime - audio->noteStartTime).count();
-        if (elapsedTime < audio->attackTime) {
-            envelopeValue = elapsedTime / audio->attackTime;
+    // Calculate envelope
+    if (generator->noteReleaseTime) {
+        float releaseProgress = std::chrono::duration<float>(currentTime - *generator->noteReleaseTime).count();
+        if (releaseProgress >= generator->releaseTime) {
+            envelope = 0.0f;
         } else {
-            envelopeValue = 1.0f;
+            envelope = 1.0f - (releaseProgress / generator->releaseTime);
         }
-    } else if (audio->noteReleaseTime) {
-        // Phase de release
-        float releaseElapsed = std::chrono::duration<float>(currentTime - *audio->noteReleaseTime).count();
-        if (releaseElapsed < audio->releaseTime) {
-            envelopeValue = 1.0f - (releaseElapsed / audio->releaseTime);
-        } else {
-            // La release est terminée
-            audio->noteReleaseTime = std::nullopt;
-            envelopeValue = 0.0f;
+    } else {
+        float attackProgress = std::chrono::duration<float>(currentTime - generator->noteStartTime).count();
+        if (attackProgress < generator->attackTime) {
+            envelope = attackProgress / generator->attackTime;
         }
     }
 
-    for (unsigned int i = 0; i < framesPerBuffer * NUM_CHANNELS; i += NUM_CHANNELS) {
+    // Process each frame
+    for (unsigned long i = 0; i < framesPerBuffer; i++) {
         float sample = 0.0f;
 
-        // Génération du son uniquement si l'enveloppe est active
-        if (envelopeValue > 0.0f) {
-            // Oscillateur 1
-            if (audio->osc1Enabled || audio->noteReleaseTime) {
-                float osc1Sample = 0.0f;
-                switch (audio->osc1Waveform) {
-                    case Waveform::SINE:
-                        osc1Sample = generateSineWave(audio->phase1);
-                        break;
-                    case Waveform::SQUARE:
-                        osc1Sample = generateSquareWave(audio->phase1);
-                        break;
-                    case Waveform::SAW:
-                        osc1Sample = generateSawWave(audio->phase1);
-                        break;
-                }
-                sample += osc1Sample;
+        // Oscillator 1
+        if (generator->osc1Enabled || generator->noteReleaseTime) {  // Continuer pendant la release
+            float freq1 = generator->frequency * (1.0f + generator->osc1FrequencyOffset);
+            float phaseIncrement1 = (2.0f * M_PI * freq1) / SAMPLE_RATE;
+            
+            switch (generator->osc1Waveform) {
+                case Waveform::SQUARE:
+                    sample += generateSquareWave(generator->phase1);
+                    break;
+                case Waveform::SAW:
+                    sample += generateSawWave(generator->phase1);
+                    break;
+                default: // SINE
+                    sample += std::sin(generator->phase1);
             }
-
-            // Oscillateur 2 (toujours en dent de scie)
-            if (audio->osc2Enabled || audio->noteReleaseTime) {
-                sample += generateSawWave(audio->phase2);
+            
+            generator->phase1 += phaseIncrement1;
+            if (generator->phase1 >= 2.0f * M_PI) {
+                generator->phase1 -= 2.0f * M_PI;
             }
         }
 
-        // Mise à jour des phases (même quand le son est muet pour maintenir la continuité)
-        audio->phase1 += phaseIncrement1;
-        if (audio->phase1 >= 1.0f) audio->phase1 -= 1.0f;
+        // Oscillator 2
+        if (generator->osc2Enabled || generator->noteReleaseTime) {  // Continuer pendant la release
+            float freq2 = generator->frequency * (1.0f + generator->osc2Detune / 100.0f);
+            float phaseIncrement2 = (2.0f * M_PI * freq2) / SAMPLE_RATE;
+            sample += std::sin(generator->phase2);
+            generator->phase2 += phaseIncrement2;
+            if (generator->phase2 >= 2.0f * M_PI) {
+                generator->phase2 -= 2.0f * M_PI;
+            }
+        }
 
-        audio->phase2 += phaseIncrement2;
-        if (audio->phase2 >= 1.0f) audio->phase2 -= 1.0f;
+        // Normalize if both oscillators are active or in release
+        if ((generator->osc1Enabled || generator->noteReleaseTime) && 
+            (generator->osc2Enabled || generator->noteReleaseTime)) {
+            sample *= 0.5f;
+        }
 
-        // Application de l'enveloppe et du volume
-        sample *= vol * 0.5f * envelopeValue;
-        
-        // Appliquer un léger lissage pour éviter les discontinuités
-        static float lastSample = 0.0f;
-        const float smoothingFactor = 0.1f;
-        sample = lastSample + smoothingFactor * (sample - lastSample);
-        lastSample = sample;
+        // Apply envelope and volume
+        sample *= envelope * generator->volume;
 
-        out[i] = out[i + 1] = sample;
+        // Apply low-pass filter with resonance
+        for (int channel = 0; channel < NUM_CHANNELS; channel++) {
+            // Ajouter la résonance au signal d'entrée
+            float input = sample + generator->filterFeedback * (generator->lastOutput[channel] - generator->lastSample[channel]);
+            
+            // Appliquer le filtre passe-bas
+            generator->lastSample[channel] += generator->filterCoeff * (input - generator->lastSample[channel]);
+            
+            // Sauvegarder la sortie pour la résonance
+            generator->lastOutput[channel] = generator->lastSample[channel];
+            
+            *out++ = generator->lastSample[channel];
+        }
     }
 
     return paContinue;
