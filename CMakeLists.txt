@@ -14,6 +14,9 @@ add_executable(60992
         Main.cpp
         source/AudioGenerator.cpp
         source/MainWindow.cpp
+        source/Oscillator.cpp
+        source/Envelope.cpp
+        source/Filter.cpp
         librairies/imgui/imgui.cpp
         librairies/imgui/imgui_demo.cpp
         librairies/imgui/imgui_draw.cpp

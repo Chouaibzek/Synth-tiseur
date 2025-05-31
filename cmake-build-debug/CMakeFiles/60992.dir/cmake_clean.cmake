@@ -20,8 +20,14 @@ file(REMOVE_RECURSE
   "CMakeFiles/60992.dir/librairies/imgui/imgui_widgets.cpp.obj.d"
   "CMakeFiles/60992.dir/source/AudioGenerator.cpp.obj"
   "CMakeFiles/60992.dir/source/AudioGenerator.cpp.obj.d"
+  "CMakeFiles/60992.dir/source/Envelope.cpp.obj"
+  "CMakeFiles/60992.dir/source/Envelope.cpp.obj.d"
+  "CMakeFiles/60992.dir/source/Filter.cpp.obj"
+  "CMakeFiles/60992.dir/source/Filter.cpp.obj.d"
   "CMakeFiles/60992.dir/source/MainWindow.cpp.obj"
   "CMakeFiles/60992.dir/source/MainWindow.cpp.obj.d"
+  "CMakeFiles/60992.dir/source/Oscillator.cpp.obj"
+  "CMakeFiles/60992.dir/source/Oscillator.cpp.obj.d"
   "lib60992.dll.a"
 )
 

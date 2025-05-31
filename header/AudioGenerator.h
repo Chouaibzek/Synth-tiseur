@@ -1,19 +1,11 @@
 #pragma once
 
 #include "portaudio.h"
-#include <vector>
-#include <functional>
-#include <iostream>
+#include "Oscillator.h"
+#include "Envelope.h"
+#include "Filter.h"
+#include <memory>
 #include <atomic>
-#include <chrono>
-#include <optional>
-
-// Types de formes d'onde
-enum class Waveform {
-    SINE,
-    SQUARE,
-    SAW
-};
 
 class AudioGenerator {
 public:
@@ -30,73 +22,65 @@ public:
     float getVolume() const { return volume; }
 
     // Contrôles des oscillateurs
-    void setOsc1Waveform(Waveform waveform) { osc1Waveform = waveform; }
-    Waveform getOsc1Waveform() const { return osc1Waveform; }
+    void setOsc1Waveform(Waveform waveform) { oscillator1->setWaveform(waveform); }
+    Waveform getOsc1Waveform() const { return oscillator1->getWaveform(); }
     void setOsc1Enabled(bool enabled) { 
-        if (!osc1Enabled && enabled) {
-            noteStartTime = std::chrono::steady_clock::now();
-            noteReleaseTime = std::nullopt;
-        } else if (osc1Enabled && !enabled) {
-            noteReleaseTime = std::chrono::steady_clock::now();
-        }
-        osc1Enabled = enabled; 
+        bool wasActive = isAnyOscillatorEnabled();
+        oscillator1->setEnabled(enabled);
+        updateEnvelopeState(wasActive);
     }
-    void setOsc1FrequencyOffset(float offset) { osc1FrequencyOffset = offset; }
-    float getOsc1FrequencyOffset() const { return osc1FrequencyOffset; }
+    void setOsc1FrequencyOffset(float offset) { oscillator1->setDetune(offset); }
+    float getOsc1FrequencyOffset() const { return oscillator1->getDetune(); }
+    
     void setOsc2Enabled(bool enabled) { 
-        if (!osc2Enabled && enabled) {
-            if (!osc1Enabled) {
-                noteStartTime = std::chrono::steady_clock::now();
-                noteReleaseTime = std::nullopt;
-            }
-        } else if (osc2Enabled && !enabled && !osc1Enabled) {
-            noteReleaseTime = std::chrono::steady_clock::now();
-        }
-        osc2Enabled = enabled; 
+        bool wasActive = isAnyOscillatorEnabled();
+        oscillator2->setEnabled(enabled);
+        updateEnvelopeState(wasActive);
     }
-    void setOsc2Detune(float detune) { osc2Detune = detune; }
-    float getOsc2Detune() const { return osc2Detune; }
-    bool isOsc1Enabled() const { return osc1Enabled; }
-    bool isOsc2Enabled() const { return osc2Enabled; }
+    void setOsc2Detune(float detune) { oscillator2->setDetune(detune); }
+    float getOsc2Detune() const { return oscillator2->getDetune(); }
+    bool isOsc1Enabled() const { return oscillator1->isEnabled(); }
+    bool isOsc2Enabled() const { return oscillator2->isEnabled(); }
 
     // Contrôles d'enveloppe
-    void setAttackTime(float seconds) { attackTime = seconds; }
-    float getAttackTime() const { return attackTime; }
-    void setReleaseTime(float seconds) { releaseTime = seconds; }
-    float getReleaseTime() const { return releaseTime; }
+    void setAttackTime(float seconds) { envelope->setAttackTime(seconds); }
+    float getAttackTime() const { return envelope->getAttackTime(); }
+    void setReleaseTime(float seconds) { envelope->setReleaseTime(seconds); }
+    float getReleaseTime() const { return envelope->getReleaseTime(); }
 
     // Contrôles du filtre
-    void setFilterCutoff(float cutoff);
-    float getFilterCutoff() const { return filterCutoff; }
-    void setFilterResonance(float resonance);
-    float getFilterResonance() const { return filterResonance; }
+    void setFilterCutoff(float cutoff) { filter->setCutoff(cutoff); }
+    float getFilterCutoff() const { return filter->getCutoff(); }
+    void setFilterResonance(float resonance) { filter->setResonance(resonance); }
+    float getFilterResonance() const { return filter->getResonance(); }
 
 private:
+    bool isAnyOscillatorEnabled() const {
+        return oscillator1->isEnabled() || oscillator2->isEnabled();
+    }
+
+    void updateEnvelopeState(bool wasActive) {
+        bool isActive = isAnyOscillatorEnabled();
+        if (isActive && !wasActive) {
+            envelope->noteOn();
+        } else if (!isActive && wasActive) {
+            envelope->noteOff();  // Déclenche la release
+        }
+    }
+
     PaStream* stream;
     bool initialized;
     std::atomic<float> frequency;
     std::atomic<float> volume;
-    std::atomic<float> phase1;
-    std::atomic<float> phase2;
-    std::atomic<bool> osc1Enabled;
-    std::atomic<bool> osc2Enabled;
-    std::atomic<float> osc2Detune;
-    std::atomic<Waveform> osc1Waveform;
-    std::atomic<float> osc1FrequencyOffset;
 
-    // Paramètres du filtre
-    std::atomic<float> filterCutoff;
-    std::atomic<float> filterResonance;
-    float filterCoeff;
-    float filterFeedback;  // Pour la résonance
-    float lastSample[2];   // Pour le filtre, un par canal
-    float lastOutput[2];   // Pour la résonance
-
-    // Paramètres d'enveloppe
-    std::atomic<float> attackTime;
-    std::atomic<float> releaseTime;
-    std::chrono::steady_clock::time_point noteStartTime;
-    std::optional<std::chrono::steady_clock::time_point> noteReleaseTime;
+    // Modules audio
+    std::unique_ptr<Oscillator> oscillator1;
+    std::unique_ptr<Oscillator> oscillator2;
+    std::unique_ptr<Envelope> envelope;
+    std::unique_ptr<Filter> filter;
+    
+    // Buffer audio
+    float* mixBuffer;  // Buffer stéréo pour le mixage final
 
     // Audio callback function
     static int process(const void* inputBuffer, void* outputBuffer,

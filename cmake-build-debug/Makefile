@@ -344,6 +344,54 @@ source/AudioGenerator.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/AudioGenerator.cpp.s
 .PHONY : source/AudioGenerator.cpp.s
 
+source/Envelope.obj: source/Envelope.cpp.obj
+.PHONY : source/Envelope.obj
+
+# target to build an object file
+source/Envelope.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Envelope.cpp.obj
+.PHONY : source/Envelope.cpp.obj
+
+source/Envelope.i: source/Envelope.cpp.i
+.PHONY : source/Envelope.i
+
+# target to preprocess a source file
+source/Envelope.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Envelope.cpp.i
+.PHONY : source/Envelope.cpp.i
+
+source/Envelope.s: source/Envelope.cpp.s
+.PHONY : source/Envelope.s
+
+# target to generate assembly for a file
+source/Envelope.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Envelope.cpp.s
+.PHONY : source/Envelope.cpp.s
+
+source/Filter.obj: source/Filter.cpp.obj
+.PHONY : source/Filter.obj
+
+# target to build an object file
+source/Filter.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Filter.cpp.obj
+.PHONY : source/Filter.cpp.obj
+
+source/Filter.i: source/Filter.cpp.i
+.PHONY : source/Filter.i
+
+# target to preprocess a source file
+source/Filter.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Filter.cpp.i
+.PHONY : source/Filter.cpp.i
+
+source/Filter.s: source/Filter.cpp.s
+.PHONY : source/Filter.s
+
+# target to generate assembly for a file
+source/Filter.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Filter.cpp.s
+.PHONY : source/Filter.cpp.s
+
 source/MainWindow.obj: source/MainWindow.cpp.obj
 .PHONY : source/MainWindow.obj
 
@@ -367,6 +415,30 @@ source/MainWindow.s: source/MainWindow.cpp.s
 source/MainWindow.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/MainWindow.cpp.s
 .PHONY : source/MainWindow.cpp.s
+
+source/Oscillator.obj: source/Oscillator.cpp.obj
+.PHONY : source/Oscillator.obj
+
+# target to build an object file
+source/Oscillator.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Oscillator.cpp.obj
+.PHONY : source/Oscillator.cpp.obj
+
+source/Oscillator.i: source/Oscillator.cpp.i
+.PHONY : source/Oscillator.i
+
+# target to preprocess a source file
+source/Oscillator.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Oscillator.cpp.i
+.PHONY : source/Oscillator.cpp.i
+
+source/Oscillator.s: source/Oscillator.cpp.s
+.PHONY : source/Oscillator.s
+
+# target to generate assembly for a file
+source/Oscillator.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Oscillator.cpp.s
+.PHONY : source/Oscillator.cpp.s
 
 # Help Target
 help:
@@ -404,9 +476,18 @@ help:
 	@echo ... source/AudioGenerator.obj
 	@echo ... source/AudioGenerator.i
 	@echo ... source/AudioGenerator.s
+	@echo ... source/Envelope.obj
+	@echo ... source/Envelope.i
+	@echo ... source/Envelope.s
+	@echo ... source/Filter.obj
+	@echo ... source/Filter.i
+	@echo ... source/Filter.s
 	@echo ... source/MainWindow.obj
 	@echo ... source/MainWindow.i
 	@echo ... source/MainWindow.s
+	@echo ... source/Oscillator.obj
+	@echo ... source/Oscillator.i
+	@echo ... source/Oscillator.s
 .PHONY : help
 
 
