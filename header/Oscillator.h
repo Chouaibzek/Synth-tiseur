@@ -19,10 +19,10 @@ public:
     void setEnabled(bool enabled);
     
     // Getters
-    float getFrequency() const { return frequency; }
-    float getDetune() const { return detune; }
-    Waveform getWaveform() const { return waveform; }
-    bool isEnabled() const { return enabled; }
+    float getFrequency() const { return frequency.load(); }
+    float getDetune() const { return detune.load(); }
+    Waveform getWaveform() const { return waveform.load(); }
+    bool isEnabled() const { return enabled.load(); }
     
     // Traitement audio
     void processBuffer(float* buffer, size_t numFrames, float sampleRate);
@@ -32,7 +32,7 @@ private:
     std::atomic<float> detune;
     std::atomic<Waveform> waveform;
     std::atomic<bool> enabled;
-    float phase;
+    std::atomic<float> phase;  // Protection de la phase
     
     // Fonctions de génération
     float generateSine(float phase);

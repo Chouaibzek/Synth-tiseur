@@ -1,5 +1,6 @@
 #pragma once
 #include <atomic>
+#include <mutex>
 
 class Filter {
 public:
@@ -11,8 +12,8 @@ public:
     void setResonance(float resonance);
     
     // Getters
-    float getCutoff() const { return cutoff; }
-    float getResonance() const { return resonance; }
+    float getCutoff() const { return cutoff.load(); }
+    float getResonance() const { return resonance.load(); }
     
     // Traitement
     void processBuffer(float* buffer, size_t numFrames, size_t numChannels, float sampleRate);
@@ -20,11 +21,15 @@ public:
 private:
     std::atomic<float> cutoff;
     std::atomic<float> resonance;
+    std::atomic<float> filterCoeff;
+    std::atomic<float> filterFeedback;
+    
     float* lastSample;    // Un par canal
     float* lastOutput;    // Un par canal
-    float filterCoeff;
-    float filterFeedback;
     size_t currentNumChannels;
+    
+    // Mutex pour protéger les opérations sur les tableaux
+    mutable std::mutex bufferMutex;
     
     void updateCoefficients(float sampleRate);
     void ensureChannelCapacity(size_t numChannels);
