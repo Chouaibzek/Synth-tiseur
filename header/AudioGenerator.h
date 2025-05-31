@@ -5,6 +5,8 @@
 #include <functional>
 #include <iostream>
 #include <atomic>
+#include <chrono>
+#include <optional>
 
 // Types de formes d'onde
 enum class Waveform {
@@ -30,14 +32,57 @@ public:
     // Contrôles des oscillateurs
     void setOsc1Waveform(Waveform waveform) { osc1Waveform = waveform; }
     Waveform getOsc1Waveform() const { return osc1Waveform; }
-    void setOsc1Enabled(bool enabled) { osc1Enabled = enabled; }
+    void setOsc1Enabled(bool enabled) { 
+        if (!osc1Enabled && enabled) {
+            noteStartTime = std::chrono::steady_clock::now();
+            noteReleaseTime = std::nullopt;
+        } else if (osc1Enabled && !enabled) {
+            noteReleaseTime = std::chrono::steady_clock::now();
+        }
+        osc1Enabled = enabled; 
+    }
     void setOsc1FrequencyOffset(float offset) { osc1FrequencyOffset = offset; }
     float getOsc1FrequencyOffset() const { return osc1FrequencyOffset; }
-    void setOsc2Enabled(bool enabled) { osc2Enabled = enabled; }
+    void setOsc2Enabled(bool enabled) { 
+        if (!osc2Enabled && enabled) {
+            if (!osc1Enabled) {
+                noteStartTime = std::chrono::steady_clock::now();
+                noteReleaseTime = std::nullopt;
+            }
+        } else if (osc2Enabled && !enabled && !osc1Enabled) {
+            noteReleaseTime = std::chrono::steady_clock::now();
+        }
+        osc2Enabled = enabled; 
+    }
     void setOsc2Detune(float detune) { osc2Detune = detune; }
     float getOsc2Detune() const { return osc2Detune; }
     bool isOsc1Enabled() const { return osc1Enabled; }
     bool isOsc2Enabled() const { return osc2Enabled; }
+
+    // Contrôles d'enveloppe
+    void setAttackTime(float seconds) { attackTime = seconds; }
+    float getAttackTime() const { return attackTime; }
+    void setReleaseTime(float seconds) { releaseTime = seconds; }
+    float getReleaseTime() const { return releaseTime; }
+
+private:
+    PaStream* stream;
+    bool initialized;
+    std::atomic<float> frequency;
+    std::atomic<float> volume;
+    std::atomic<float> phase1;
+    std::atomic<float> phase2;
+    std::atomic<bool> osc1Enabled;
+    std::atomic<bool> osc2Enabled;
+    std::atomic<float> osc2Detune;
+    std::atomic<Waveform> osc1Waveform;
+    std::atomic<float> osc1FrequencyOffset;
+
+    // Paramètres d'enveloppe
+    std::atomic<float> attackTime;
+    std::atomic<float> releaseTime;
+    std::chrono::steady_clock::time_point noteStartTime;
+    std::optional<std::chrono::steady_clock::time_point> noteReleaseTime;
 
     // Audio callback function
     static int process(const void* inputBuffer, void* outputBuffer,
@@ -45,21 +90,6 @@ public:
                       const PaStreamCallbackTimeInfo* timeInfo,
                       PaStreamCallbackFlags statusFlags,
                       void* userData);
-
-private:
-    PaStream* stream;
-    bool initialized;
-    
-    // Paramètres audio
-    std::atomic<float> frequency;
-    std::atomic<float> volume;
-    std::atomic<float> phase1;
-    std::atomic<float> phase2;
-    std::atomic<bool> osc1Enabled;
-    std::atomic<bool> osc2Enabled;
-    std::atomic<float> osc2Detune;  // Détune de l'oscillateur 2 en Hz
-    std::atomic<Waveform> osc1Waveform;
-    std::atomic<float> osc1FrequencyOffset;  // Décalage de fréquence pour OSC1
 
     // Sample rate and buffer settings
     static constexpr unsigned int SAMPLE_RATE = 44100;

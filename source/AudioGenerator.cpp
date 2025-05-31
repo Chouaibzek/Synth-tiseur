@@ -1,6 +1,7 @@
 #include "../header/AudioGenerator.h"
 #include <cmath>
 #include <atomic>
+#include <chrono>
 
 // Define M_PI if not available
 #ifndef M_PI
@@ -18,7 +19,11 @@ AudioGenerator::AudioGenerator()
     , osc2Enabled(false)
     , osc2Detune(5.0f)
     , osc1Waveform(Waveform::SINE)
-    , osc1FrequencyOffset(0.0f) {
+    , osc1FrequencyOffset(0.0f)
+    , attackTime(0.1f)
+    , releaseTime(0.2f)
+    , noteStartTime(std::chrono::steady_clock::now())
+    , noteReleaseTime(std::nullopt) {
 }
 
 AudioGenerator::~AudioGenerator() {
@@ -117,46 +122,78 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
 
     const float freq = audio->frequency;
     const float vol = audio->volume;
-    const float osc1Freq = freq + audio->osc1FrequencyOffset;  // Ajout du décalage pour OSC1
+    const float osc1Freq = freq + audio->osc1FrequencyOffset;
     const float phaseIncrement1 = osc1Freq / SAMPLE_RATE;
-    const float phaseIncrement2 = freq / SAMPLE_RATE;  // OSC2 utilise la fréquence de base
+    const float phaseIncrement2 = freq / SAMPLE_RATE;
+
+    // Calcul de l'enveloppe
+    float envelopeValue = 0.0f;
+    auto currentTime = std::chrono::steady_clock::now();
+
+    if (audio->osc1Enabled || audio->osc2Enabled) {
+        // Phase d'attaque
+        float elapsedTime = std::chrono::duration<float>(currentTime - audio->noteStartTime).count();
+        if (elapsedTime < audio->attackTime) {
+            envelopeValue = elapsedTime / audio->attackTime;
+        } else {
+            envelopeValue = 1.0f;
+        }
+    } else if (audio->noteReleaseTime) {
+        // Phase de release
+        float releaseElapsed = std::chrono::duration<float>(currentTime - *audio->noteReleaseTime).count();
+        if (releaseElapsed < audio->releaseTime) {
+            envelopeValue = 1.0f - (releaseElapsed / audio->releaseTime);
+        } else {
+            // La release est terminée
+            audio->noteReleaseTime = std::nullopt;
+            envelopeValue = 0.0f;
+        }
+    }
 
     for (unsigned int i = 0; i < framesPerBuffer * NUM_CHANNELS; i += NUM_CHANNELS) {
         float sample = 0.0f;
 
-        // Oscillateur 1
-        if (audio->osc1Enabled) {
-            float osc1Sample;
-            switch (audio->osc1Waveform) {
-                case Waveform::SINE:
-                    osc1Sample = generateSineWave(audio->phase1);
-                    break;
-                case Waveform::SQUARE:
-                    osc1Sample = generateSquareWave(audio->phase1);
-                    break;
-                case Waveform::SAW:
-                    osc1Sample = generateSawWave(audio->phase1);
-                    break;
-                default:
-                    osc1Sample = 0.0f;
+        // Génération du son uniquement si l'enveloppe est active
+        if (envelopeValue > 0.0f) {
+            // Oscillateur 1
+            if (audio->osc1Enabled || audio->noteReleaseTime) {
+                float osc1Sample = 0.0f;
+                switch (audio->osc1Waveform) {
+                    case Waveform::SINE:
+                        osc1Sample = generateSineWave(audio->phase1);
+                        break;
+                    case Waveform::SQUARE:
+                        osc1Sample = generateSquareWave(audio->phase1);
+                        break;
+                    case Waveform::SAW:
+                        osc1Sample = generateSawWave(audio->phase1);
+                        break;
+                }
+                sample += osc1Sample;
             }
-            sample += osc1Sample;
+
+            // Oscillateur 2 (toujours en dent de scie)
+            if (audio->osc2Enabled || audio->noteReleaseTime) {
+                sample += generateSawWave(audio->phase2);
+            }
         }
 
-        // Oscillateur 2 (toujours en dent de scie)
-        if (audio->osc2Enabled) {
-            sample += generateSawWave(audio->phase2);
-        }
-
-        // Mise à jour des phases
+        // Mise à jour des phases (même quand le son est muet pour maintenir la continuité)
         audio->phase1 += phaseIncrement1;
         if (audio->phase1 >= 1.0f) audio->phase1 -= 1.0f;
 
         audio->phase2 += phaseIncrement2;
         if (audio->phase2 >= 1.0f) audio->phase2 -= 1.0f;
 
-        // Application du volume et copie dans les deux canaux
-        sample *= vol * 0.5f;  // Division par 2 pour éviter la saturation
+        // Application de l'enveloppe et du volume
+        sample *= vol * 0.5f * envelopeValue;
+        
+        // Appliquer un léger lissage pour éviter les discontinuités
+        static float lastSample = 0.0f;
+        const float smoothingFactor = 0.1f;
+        sample = lastSample + smoothingFactor * (sample - lastSample);
+        lastSample = sample;
+
         out[i] = out[i + 1] = sample;
     }
 

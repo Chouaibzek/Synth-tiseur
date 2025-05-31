@@ -219,6 +219,26 @@ void MainWindow::renderSynthesizerUI() {
 
     ImGui::Spacing();
     ImGui::Spacing();
+
+    // Contrôle de l'attaque
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    float attack = audioGenerator.getAttackTime();
+    if (ImGui::SliderFloat("Attack", &attack, 0.0f, 1.0f, "%.3f sec")) {
+        audioGenerator.setAttackTime(attack);
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+
+    // Contrôle de la release
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    float release = audioGenerator.getReleaseTime();
+    if (ImGui::SliderFloat("Release", &release, 0.0f, 2.0f, "%.3f sec")) {
+        audioGenerator.setReleaseTime(release);
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
     
     ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
     float frequency = audioGenerator.getFrequency();
