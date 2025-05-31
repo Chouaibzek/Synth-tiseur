@@ -17,6 +17,7 @@ add_executable(60992
         source/Oscillator.cpp
         source/Envelope.cpp
         source/Filter.cpp
+        source/Delay.cpp
         librairies/imgui/imgui.cpp
         librairies/imgui/imgui_demo.cpp
         librairies/imgui/imgui_draw.cpp
@@ -42,11 +43,9 @@ elseif (WIN32)
     # post-build command to copy the DLLs
     add_custom_command(TARGET 60992 POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            "${CMAKE_CURRENT_SOURCE_DIR}/librairies/sdl/lib/win32/sdl3.dll"  # Déjà corrigé
+            "${CMAKE_CURRENT_SOURCE_DIR}/librairies/sdl/lib/win32/sdl3.dll"
             "${CMAKE_CURRENT_SOURCE_DIR}/librairies/portaudio/lib/win32/portaudio_x64.dll"
-
             "$<TARGET_FILE_DIR:60992>"
-
     )
 elseif (UNIX)
     target_link_libraries(60992 PRIVATE

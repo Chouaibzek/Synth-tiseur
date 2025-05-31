@@ -4,6 +4,7 @@
 #include "Oscillator.h"
 #include "Envelope.h"
 #include "Filter.h"
+#include "Delay.h"
 #include <memory>
 #include <atomic>
 
@@ -54,6 +55,12 @@ public:
     void setFilterResonance(float resonance) { filter->setResonance(resonance); }
     float getFilterResonance() const { return filter->getResonance(); }
 
+    // Contrôles du delay
+    void setDelayTime(float seconds) { delay->setDelayTime(seconds); }
+    float getDelayTime() const { return delay->getDelayTime(); }
+    void setDelayMix(float mix) { delay->setMix(mix); }
+    float getDelayMix() const { return delay->getMix(); }
+
 private:
     bool isAnyOscillatorEnabled() const {
         return oscillator1->isEnabled() || oscillator2->isEnabled();
@@ -64,7 +71,7 @@ private:
         if (isActive && !wasActive) {
             envelope->noteOn();
         } else if (!isActive && wasActive) {
-            envelope->noteOff();  // Déclenche la release
+            envelope->noteOff();
         }
     }
 
@@ -78,6 +85,7 @@ private:
     std::unique_ptr<Oscillator> oscillator2;
     std::unique_ptr<Envelope> envelope;
     std::unique_ptr<Filter> filter;
+    std::unique_ptr<Delay> delay;
     
     // Buffer audio
     float* mixBuffer;  // Buffer stéréo pour le mixage final

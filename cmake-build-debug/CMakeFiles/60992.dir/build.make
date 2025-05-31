@@ -158,11 +158,26 @@ CMakeFiles/60992.dir/source/Filter.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/60992.dir/source/Filter.cpp.s"
 	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S C:\Users\choua\projet_dev4\60992\source\Filter.cpp -o CMakeFiles\60992.dir\source\Filter.cpp.s
 
+CMakeFiles/60992.dir/source/Delay.cpp.obj: CMakeFiles/60992.dir/flags.make
+CMakeFiles/60992.dir/source/Delay.cpp.obj: CMakeFiles/60992.dir/includes_CXX.rsp
+CMakeFiles/60992.dir/source/Delay.cpp.obj: C:/Users/choua/projet_dev4/60992/source/Delay.cpp
+CMakeFiles/60992.dir/source/Delay.cpp.obj: CMakeFiles/60992.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/60992.dir/source/Delay.cpp.obj"
+	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/60992.dir/source/Delay.cpp.obj -MF CMakeFiles\60992.dir\source\Delay.cpp.obj.d -o CMakeFiles\60992.dir\source\Delay.cpp.obj -c C:\Users\choua\projet_dev4\60992\source\Delay.cpp
+
+CMakeFiles/60992.dir/source/Delay.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/60992.dir/source/Delay.cpp.i"
+	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E C:\Users\choua\projet_dev4\60992\source\Delay.cpp > CMakeFiles\60992.dir\source\Delay.cpp.i
+
+CMakeFiles/60992.dir/source/Delay.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/60992.dir/source/Delay.cpp.s"
+	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S C:\Users\choua\projet_dev4\60992\source\Delay.cpp -o CMakeFiles\60992.dir\source\Delay.cpp.s
+
 CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.obj: CMakeFiles/60992.dir/flags.make
 CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.obj: CMakeFiles/60992.dir/includes_CXX.rsp
 CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.obj: C:/Users/choua/projet_dev4/60992/librairies/imgui/imgui.cpp
 CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.obj: CMakeFiles/60992.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.obj"
 	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.obj -MF CMakeFiles\60992.dir\librairies\imgui\imgui.cpp.obj.d -o CMakeFiles\60992.dir\librairies\imgui\imgui.cpp.obj -c C:\Users\choua\projet_dev4\60992\librairies\imgui\imgui.cpp
 
 CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.i: cmake_force
@@ -177,7 +192,7 @@ CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.obj: CMakeFiles/60992.dir/f
 CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.obj: CMakeFiles/60992.dir/includes_CXX.rsp
 CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.obj: C:/Users/choua/projet_dev4/60992/librairies/imgui/imgui_demo.cpp
 CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.obj: CMakeFiles/60992.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.obj"
 	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.obj -MF CMakeFiles\60992.dir\librairies\imgui\imgui_demo.cpp.obj.d -o CMakeFiles\60992.dir\librairies\imgui\imgui_demo.cpp.obj -c C:\Users\choua\projet_dev4\60992\librairies\imgui\imgui_demo.cpp
 
 CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.i: cmake_force
@@ -192,7 +207,7 @@ CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.obj: CMakeFiles/60992.dir/f
 CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.obj: CMakeFiles/60992.dir/includes_CXX.rsp
 CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.obj: C:/Users/choua/projet_dev4/60992/librairies/imgui/imgui_draw.cpp
 CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.obj: CMakeFiles/60992.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.obj"
 	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.obj -MF CMakeFiles\60992.dir\librairies\imgui\imgui_draw.cpp.obj.d -o CMakeFiles\60992.dir\librairies\imgui\imgui_draw.cpp.obj -c C:\Users\choua\projet_dev4\60992\librairies\imgui\imgui_draw.cpp
 
 CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.i: cmake_force
@@ -207,7 +222,7 @@ CMakeFiles/60992.dir/librairies/imgui/imgui_widgets.cpp.obj: CMakeFiles/60992.di
 CMakeFiles/60992.dir/librairies/imgui/imgui_widgets.cpp.obj: CMakeFiles/60992.dir/includes_CXX.rsp
 CMakeFiles/60992.dir/librairies/imgui/imgui_widgets.cpp.obj: C:/Users/choua/projet_dev4/60992/librairies/imgui/imgui_widgets.cpp
 CMakeFiles/60992.dir/librairies/imgui/imgui_widgets.cpp.obj: CMakeFiles/60992.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui_widgets.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui_widgets.cpp.obj"
 	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/60992.dir/librairies/imgui/imgui_widgets.cpp.obj -MF CMakeFiles\60992.dir\librairies\imgui\imgui_widgets.cpp.obj.d -o CMakeFiles\60992.dir\librairies\imgui\imgui_widgets.cpp.obj -c C:\Users\choua\projet_dev4\60992\librairies\imgui\imgui_widgets.cpp
 
 CMakeFiles/60992.dir/librairies/imgui/imgui_widgets.cpp.i: cmake_force
@@ -222,7 +237,7 @@ CMakeFiles/60992.dir/librairies/imgui/imgui_tables.cpp.obj: CMakeFiles/60992.dir
 CMakeFiles/60992.dir/librairies/imgui/imgui_tables.cpp.obj: CMakeFiles/60992.dir/includes_CXX.rsp
 CMakeFiles/60992.dir/librairies/imgui/imgui_tables.cpp.obj: C:/Users/choua/projet_dev4/60992/librairies/imgui/imgui_tables.cpp
 CMakeFiles/60992.dir/librairies/imgui/imgui_tables.cpp.obj: CMakeFiles/60992.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui_tables.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/imgui_tables.cpp.obj"
 	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/60992.dir/librairies/imgui/imgui_tables.cpp.obj -MF CMakeFiles\60992.dir\librairies\imgui\imgui_tables.cpp.obj.d -o CMakeFiles\60992.dir\librairies\imgui\imgui_tables.cpp.obj -c C:\Users\choua\projet_dev4\60992\librairies\imgui\imgui_tables.cpp
 
 CMakeFiles/60992.dir/librairies/imgui/imgui_tables.cpp.i: cmake_force
@@ -237,7 +252,7 @@ CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdl3.cpp.obj: CMakeFil
 CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdl3.cpp.obj: CMakeFiles/60992.dir/includes_CXX.rsp
 CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdl3.cpp.obj: C:/Users/choua/projet_dev4/60992/librairies/imgui/backends/imgui_impl_sdl3.cpp
 CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdl3.cpp.obj: CMakeFiles/60992.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdl3.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdl3.cpp.obj"
 	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdl3.cpp.obj -MF CMakeFiles\60992.dir\librairies\imgui\backends\imgui_impl_sdl3.cpp.obj.d -o CMakeFiles\60992.dir\librairies\imgui\backends\imgui_impl_sdl3.cpp.obj -c C:\Users\choua\projet_dev4\60992\librairies\imgui\backends\imgui_impl_sdl3.cpp
 
 CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdl3.cpp.i: cmake_force
@@ -252,7 +267,7 @@ CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.obj: 
 CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.obj: CMakeFiles/60992.dir/includes_CXX.rsp
 CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.obj: C:/Users/choua/projet_dev4/60992/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp
 CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.obj: CMakeFiles/60992.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.obj"
 	C:\PROGRA~1\JETBRA~1\CLION2~1.2\bin\mingw\bin\G__~1.EXE $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.obj -MF CMakeFiles\60992.dir\librairies\imgui\backends\imgui_impl_sdlrenderer3.cpp.obj.d -o CMakeFiles\60992.dir\librairies\imgui\backends\imgui_impl_sdlrenderer3.cpp.obj -c C:\Users\choua\projet_dev4\60992\librairies\imgui\backends\imgui_impl_sdlrenderer3.cpp
 
 CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.i: cmake_force
@@ -271,6 +286,7 @@ CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.s: cm
 "CMakeFiles/60992.dir/source/Oscillator.cpp.obj" \
 "CMakeFiles/60992.dir/source/Envelope.cpp.obj" \
 "CMakeFiles/60992.dir/source/Filter.cpp.obj" \
+"CMakeFiles/60992.dir/source/Delay.cpp.obj" \
 "CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.obj" \
 "CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.obj" \
 "CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.obj" \
@@ -288,6 +304,7 @@ CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.s: cm
 60992.exe: CMakeFiles/60992.dir/source/Oscillator.cpp.obj
 60992.exe: CMakeFiles/60992.dir/source/Envelope.cpp.obj
 60992.exe: CMakeFiles/60992.dir/source/Filter.cpp.obj
+60992.exe: CMakeFiles/60992.dir/source/Delay.cpp.obj
 60992.exe: CMakeFiles/60992.dir/librairies/imgui/imgui.cpp.obj
 60992.exe: CMakeFiles/60992.dir/librairies/imgui/imgui_demo.cpp.obj
 60992.exe: CMakeFiles/60992.dir/librairies/imgui/imgui_draw.cpp.obj
@@ -301,7 +318,7 @@ CMakeFiles/60992.dir/librairies/imgui/backends/imgui_impl_sdlrenderer3.cpp.s: cm
 60992.exe: CMakeFiles/60992.dir/linkLibs.rsp
 60992.exe: CMakeFiles/60992.dir/objects1.rsp
 60992.exe: CMakeFiles/60992.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Linking CXX executable 60992.exe"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=C:\Users\choua\projet_dev4\60992\cmake-build-debug\CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Linking CXX executable 60992.exe"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles\60992.dir\link.txt --verbose=$(VERBOSE)
 	"C:\Program Files\JetBrains\CLion 2024.3.2\bin\cmake\win\x64\bin\cmake.exe" -E copy_if_different C:/Users/choua/projet_dev4/60992/librairies/sdl/lib/win32/sdl3.dll C:/Users/choua/projet_dev4/60992/librairies/portaudio/lib/win32/portaudio_x64.dll C:/Users/choua/projet_dev4/60992/cmake-build-debug
 

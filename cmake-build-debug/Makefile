@@ -344,6 +344,30 @@ source/AudioGenerator.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/AudioGenerator.cpp.s
 .PHONY : source/AudioGenerator.cpp.s
 
+source/Delay.obj: source/Delay.cpp.obj
+.PHONY : source/Delay.obj
+
+# target to build an object file
+source/Delay.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Delay.cpp.obj
+.PHONY : source/Delay.cpp.obj
+
+source/Delay.i: source/Delay.cpp.i
+.PHONY : source/Delay.i
+
+# target to preprocess a source file
+source/Delay.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Delay.cpp.i
+.PHONY : source/Delay.cpp.i
+
+source/Delay.s: source/Delay.cpp.s
+.PHONY : source/Delay.s
+
+# target to generate assembly for a file
+source/Delay.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\60992.dir\build.make CMakeFiles/60992.dir/source/Delay.cpp.s
+.PHONY : source/Delay.cpp.s
+
 source/Envelope.obj: source/Envelope.cpp.obj
 .PHONY : source/Envelope.obj
 
@@ -476,6 +500,9 @@ help:
 	@echo ... source/AudioGenerator.obj
 	@echo ... source/AudioGenerator.i
 	@echo ... source/AudioGenerator.s
+	@echo ... source/Delay.obj
+	@echo ... source/Delay.i
+	@echo ... source/Delay.s
 	@echo ... source/Envelope.obj
 	@echo ... source/Envelope.i
 	@echo ... source/Envelope.s

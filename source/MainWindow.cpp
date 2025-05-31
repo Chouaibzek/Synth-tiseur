@@ -277,6 +277,36 @@ void MainWindow::renderSynthesizerUI() {
         audioGenerator.setFilterResonance(filterResonance);
     }
 
+    ImGui::Spacing();
+    ImGui::Spacing();
+
+    // Contrôle du delay
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    float delayTime = audioGenerator.getDelayTime();
+    if (ImGui::SliderFloat("Delay Time", &delayTime, 0.1f, 2.0f, "%.2f s")) {
+        audioGenerator.setDelayTime(delayTime);
+    }
+    ImGui::SameLine();
+    ImGui::TextDisabled("(?)");
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Temps entre les échos (0.1 à 2.0 secondes)");
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+
+    // Contrôle du mix du delay
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    float delayMix = audioGenerator.getDelayMix();
+    if (ImGui::SliderFloat("Delay Mix", &delayMix, 0.0f, 1.0f, "%.2f")) {
+        audioGenerator.setDelayMix(delayMix);
+    }
+    ImGui::SameLine();
+    ImGui::TextDisabled("(?)");
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Balance entre le signal original et l'écho (0 = original, 1 = écho)");
+    }
+
     ImGui::PopItemWidth();
     ImGui::EndDisabled();
     

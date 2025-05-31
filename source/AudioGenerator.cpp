@@ -16,6 +16,7 @@ AudioGenerator::AudioGenerator()
     , oscillator2(std::make_unique<Oscillator>())
     , envelope(std::make_unique<Envelope>())
     , filter(std::make_unique<Filter>())
+    , delay(std::make_unique<Delay>())
     , mixBuffer(new float[FRAMES_PER_BUFFER * NUM_CHANNELS]()) {  // Buffer stéréo initialisé à 0
     
     // Configuration initiale des oscillateurs
@@ -26,6 +27,10 @@ AudioGenerator::AudioGenerator()
     oscillator2->setEnabled(false);
     oscillator2->setDetune(5.0f);
     oscillator2->setFrequency(frequency);
+    
+    // Configuration initiale du filtre
+    filter->setCutoff(20000.0f);  // Ouvrir complètement le filtre par défaut
+    filter->setResonance(0.0f);   // Pas de résonance par défaut
 }
 
 AudioGenerator::~AudioGenerator() {
@@ -154,7 +159,10 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
         }
     }
     
-    // Apply filter
+    // Apply delay (avant le filtre pour que les échos soient aussi filtrés)
+    generator->delay->processBuffer(generator->mixBuffer, framesPerBuffer, NUM_CHANNELS, SAMPLE_RATE);
+    
+    // Apply filter (après le delay pour filtrer aussi les échos)
     generator->filter->processBuffer(generator->mixBuffer, framesPerBuffer, NUM_CHANNELS, SAMPLE_RATE);
     
     // Copy to output buffer
