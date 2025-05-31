@@ -16,7 +16,9 @@ AudioGenerator::AudioGenerator()
     , phase2(0.0f)
     , osc1Enabled(true)
     , osc2Enabled(false)
-    , osc2Detune(5.0f) {
+    , osc2Detune(5.0f)
+    , osc1Waveform(Waveform::SINE)
+    , osc1FrequencyOffset(0.0f) {
 }
 
 AudioGenerator::~AudioGenerator() {
@@ -92,6 +94,19 @@ void AudioGenerator::close() {
     std::cout << "Audio generator closed" << std::endl;
 }
 
+// Fonctions helper pour la génération des formes d'onde
+static float generateSineWave(float phase) {
+    return std::sin(2.0f * M_PI * phase);
+}
+
+static float generateSquareWave(float phase) {
+    return phase < 0.5f ? 1.0f : -1.0f;
+}
+
+static float generateSawWave(float phase) {
+    return 2.0f * phase - 1.0f;
+}
+
 int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
                           unsigned long framesPerBuffer,
                           const PaStreamCallbackTimeInfo* timeInfo,
@@ -99,60 +114,51 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
                           void* userData) {
     AudioGenerator* audio = static_cast<AudioGenerator*>(userData);
     float* out = static_cast<float*>(outputBuffer);
-    
-    // Récupérer les paramètres actuels
-    float currentFreq = audio->frequency;
-    float currentVol = audio->volume;
-    float currentPhase1 = audio->phase1;
-    float currentPhase2 = audio->phase2;
-    bool osc1Active = audio->osc1Enabled;
-    bool osc2Active = audio->osc2Enabled;
-    float detune = audio->osc2Detune;
-    
-    // Si les deux oscillateurs sont désactivés, sortir du silence
-    if (!osc1Active && !osc2Active) {
-        for (unsigned int i = 0; i < framesPerBuffer * 2; i++) {
-            out[i] = 0.0f;
-        }
-        return paContinue;
-    }
-    
-    // Calculer les incréments de phase
-    const float phaseIncrement1 = 2.0f * M_PI * currentFreq / SAMPLE_RATE;
-    const float phaseIncrement2 = 2.0f * M_PI * (currentFreq + detune) / SAMPLE_RATE;
-    
-    // Générer le son
-    for (unsigned int i = 0; i < framesPerBuffer; i++) {
+
+    const float freq = audio->frequency;
+    const float vol = audio->volume;
+    const float osc1Freq = freq + audio->osc1FrequencyOffset;  // Ajout du décalage pour OSC1
+    const float phaseIncrement1 = osc1Freq / SAMPLE_RATE;
+    const float phaseIncrement2 = freq / SAMPLE_RATE;  // OSC2 utilise la fréquence de base
+
+    for (unsigned int i = 0; i < framesPerBuffer * NUM_CHANNELS; i += NUM_CHANNELS) {
         float sample = 0.0f;
-        
-        // Mixer les oscillateurs actifs
-        if (osc1Active) {
-            sample += std::sin(currentPhase1);
-            currentPhase1 += phaseIncrement1;
-            if (currentPhase1 >= 2.0f * M_PI) {
-                currentPhase1 -= 2.0f * M_PI;
+
+        // Oscillateur 1
+        if (audio->osc1Enabled) {
+            float osc1Sample;
+            switch (audio->osc1Waveform) {
+                case Waveform::SINE:
+                    osc1Sample = generateSineWave(audio->phase1);
+                    break;
+                case Waveform::SQUARE:
+                    osc1Sample = generateSquareWave(audio->phase1);
+                    break;
+                case Waveform::SAW:
+                    osc1Sample = generateSawWave(audio->phase1);
+                    break;
+                default:
+                    osc1Sample = 0.0f;
             }
+            sample += osc1Sample;
         }
-        
-        if (osc2Active) {
-            sample += std::sin(currentPhase2);
-            currentPhase2 += phaseIncrement2;
-            if (currentPhase2 >= 2.0f * M_PI) {
-                currentPhase2 -= 2.0f * M_PI;
-            }
+
+        // Oscillateur 2 (toujours en dent de scie)
+        if (audio->osc2Enabled) {
+            sample += generateSawWave(audio->phase2);
         }
-        
-        // Normaliser et appliquer le volume
-        sample *= currentVol * 0.5f;  // Division par 2 pour éviter la saturation
-        
-        // Sortie stéréo
-        out[i*2] = sample;
-        out[i*2+1] = sample;
+
+        // Mise à jour des phases
+        audio->phase1 += phaseIncrement1;
+        if (audio->phase1 >= 1.0f) audio->phase1 -= 1.0f;
+
+        audio->phase2 += phaseIncrement2;
+        if (audio->phase2 >= 1.0f) audio->phase2 -= 1.0f;
+
+        // Application du volume et copie dans les deux canaux
+        sample *= vol * 0.5f;  // Division par 2 pour éviter la saturation
+        out[i] = out[i + 1] = sample;
     }
-    
-    // Sauvegarder les phases
-    audio->phase1 = currentPhase1;
-    audio->phase2 = currentPhase2;
-    
+
     return paContinue;
 }

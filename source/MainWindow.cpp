@@ -177,8 +177,8 @@ void MainWindow::renderSynthesizerUI() {
     ImGui::PushItemWidth(controlWidth);
     
     // Oscillator controls
-    static bool osc1Enabled = true;
-    static bool osc2Enabled = false;
+    bool osc1Enabled = audioGenerator.isOsc1Enabled();
+    bool osc2Enabled = audioGenerator.isOsc2Enabled();
     
     float checkboxWidth = controlWidth * 0.4f;
     ImGui::SetCursorPosX((windowWidth - checkboxWidth * 2 - 20) * 0.5f);
@@ -193,9 +193,35 @@ void MainWindow::renderSynthesizerUI() {
 
     ImGui::Spacing();
     ImGui::Spacing();
+
+    // Sélection de la forme d'onde pour OSC1
+    static const char* waveforms[] = { "Sine", "Square", "Saw" };
+    static int currentWaveform = 0;
     
     ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
-    static float frequency = 440.0f;
+    if (ImGui::Combo("OSC1 Waveform", &currentWaveform, waveforms, IM_ARRAYSIZE(waveforms))) {
+        switch (currentWaveform) {
+            case 0: audioGenerator.setOsc1Waveform(Waveform::SINE); break;
+            case 1: audioGenerator.setOsc1Waveform(Waveform::SQUARE); break;
+            case 2: audioGenerator.setOsc1Waveform(Waveform::SAW); break;
+        }
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+
+    // Décalage de fréquence pour OSC1
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    float osc1Offset = audioGenerator.getOsc1FrequencyOffset();
+    if (ImGui::SliderFloat("OSC1 Frequency Offset", &osc1Offset, -5.0f, 5.0f, "%.1f Hz")) {
+        audioGenerator.setOsc1FrequencyOffset(osc1Offset);
+    }
+
+    ImGui::Spacing();
+    ImGui::Spacing();
+    
+    ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
+    float frequency = audioGenerator.getFrequency();
     if (ImGui::SliderFloat("Frequency (Hz)", &frequency, 20.0f, 2000.0f, "%.1f Hz")) {
         audioGenerator.setFrequency(frequency);
     }
@@ -205,7 +231,7 @@ void MainWindow::renderSynthesizerUI() {
     ImGui::Spacing();
     
     ImGui::SetCursorPosX((windowWidth - controlWidth) * 0.5f);
-    static float volume = 0.3f;
+    float volume = audioGenerator.getVolume();
     if (ImGui::SliderFloat("Volume", &volume, 0.0f, 1.0f, "%.2f")) {
         audioGenerator.setVolume(volume);
     }
