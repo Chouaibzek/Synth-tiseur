@@ -1,6 +1,5 @@
 #include "../header/Delay.h"
 #include <algorithm>
-#include <cmath>
 
 Delay::Delay()
     : delayTime(0.5f)    // Valeur par défaut : 500ms
@@ -27,11 +26,9 @@ void Delay::setMix(float value) {
 }
 
 void Delay::ensureBufferSize(size_t size) {
-    if (delayBuffer.size() < size) {
+    if (size > delayBuffer.size()) {
         delayBuffer.resize(size, 0.0f);
         bufferSize = size;
-        readPos = 0;
-        writePos = 0;
     }
 }
 
@@ -40,38 +37,33 @@ size_t Delay::calculateDelayLength(float sampleRate) const {
 }
 
 void Delay::processBuffer(float* buffer, size_t numFrames, size_t numChannels, float sampleRate) {
-    // Mettre à jour le temps courant basé sur les samples
-    currentTimeInSeconds += numFrames / sampleRate;
+    // Mettre à jour le temps basé sur les samples
+    currentTimeInSeconds += static_cast<double>(numFrames) / sampleRate;
     
-    // Calculer la taille du delay en samples
+    // Calculer la taille nécessaire du buffer
     size_t delaySamples = calculateDelayLength(sampleRate);
     size_t totalSize = delaySamples * numChannels;
-    
-    // S'assurer que le buffer est assez grand
     ensureBufferSize(totalSize);
     
-    float delayMix = mix.load();
+    float currentMix = mix.load();
     
-    // Traiter chaque frame
-    for (size_t i = 0; i < numFrames; ++i) {
+    for (size_t frame = 0; frame < numFrames; ++frame) {
         for (size_t channel = 0; channel < numChannels; ++channel) {
-            size_t bufferIndex = i * numChannels + channel;
+            size_t bufferIndex = frame * numChannels + channel;
             
-            // Calculer la position de lecture en tenant compte du delay
-            size_t actualReadPos = (writePos - delaySamples * numChannels + bufferSize) % bufferSize;
+            // Lire le sample retardé
+            float delaySample = delayBuffer[readPos + channel];
             
-            // Lire l'échantillon retardé
-            float delayedSample = delayBuffer[actualReadPos];
+            // Appliquer le mix et mettre à jour le buffer de sortie
+            float currentSample = buffer[bufferIndex];
+            buffer[bufferIndex] = currentSample + currentMix * delaySample;
             
-            // Mixer le signal original avec le signal retardé
-            float originalSample = buffer[bufferIndex];
-            buffer[bufferIndex] = originalSample + delayMix * delayedSample;
-            
-            // Écrire le nouveau sample dans le buffer de delay
-            delayBuffer[writePos] = originalSample;  // Stocker le signal original, pas le mixé
-            
-            // Avancer les positions
-            writePos = (writePos + 1) % bufferSize;
+            // Écrire dans le buffer de delay
+            delayBuffer[writePos + channel] = currentSample;
         }
+        
+        // Avancer les positions dans le buffer circulaire
+        readPos = (readPos + numChannels) % bufferSize;
+        writePos = (writePos + numChannels) % bufferSize;
     }
 }

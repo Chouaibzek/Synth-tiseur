@@ -321,16 +321,22 @@ void MainWindow::renderSynthesizerUI() {
 
 void MainWindow::renderVirtualKeyboard() {
     ImGui::Separator();
-    ImGui::Text("Clavier Virtuel");
+    ImGui::Text("Clavier Virtuel - Disposition piano sur AZERTY");
+    ImGui::Text("Touches blanches : Q,S,D,F,G,H,J");
+    ImGui::Text("Touches noires  : Z,E,T,Y,U");
     
     // Calcul de la largeur totale disponible
     float availWidth = ImGui::GetContentRegionAvail().x;
     float buttonWidth = (availWidth - (NUM_KEYS - 1) * ImGui::GetStyle().ItemSpacing.x) / NUM_KEYS;
     
+    // Noms des notes
+    const char* noteNames[NUM_KEYS] = {
+        "Do", "Do#", "Ré", "Ré#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"
+    };
+    
     for (int i = 0; i < NUM_KEYS; i++) {
         if (i > 0) ImGui::SameLine();
         
-        // Crée un ID unique pour chaque bouton
         ImGui::PushID(i);
         
         // Détermine si c'est une note dièse (noire)
@@ -343,25 +349,21 @@ void MainWindow::renderVirtualKeyboard() {
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(buttonColor.x * 0.9f, buttonColor.y * 0.9f, buttonColor.z * 0.9f, 1.0f));
         ImGui::PushStyleColor(ImGuiCol_Text, textColor);
         
-        // Définit la largeur du bouton
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 20));
         
-        // Affiche le numéro de la touche (0 à 11)
-        char buttonLabel[4];
-        snprintf(buttonLabel, sizeof(buttonLabel), "%d", i);
-        
-        if (ImGui::Button(buttonLabel, ImVec2(buttonWidth, 0))) {
-            // Gestion du clic sur une note
+        // Affiche le nom de la note
+        if (ImGui::Button(noteNames[i], ImVec2(buttonWidth, 0))) {
+            // Note ON - Monophonique : arrête la note précédente si elle existe
             if (currentNote != i) {
                 if (currentNote != -1) {
                     audioGenerator.noteOff();
                 }
                 currentNote = i;
-                audioGenerator.noteOn(i);
+                audioGenerator.noteOn(i);  // La formule 220 * 2^(n/12) est appliquée dans AudioGenerator
             }
         }
         else if (ImGui::IsItemDeactivated() && currentNote == i) {
-            // Relâchement de la note
+            // Note OFF
             audioGenerator.noteOff();
             currentNote = -1;
         }

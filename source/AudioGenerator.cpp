@@ -24,7 +24,9 @@ AudioGenerator::AudioGenerator()
     oscillator1->setWaveform(Waveform::SINE);
     oscillator1->setFrequency(frequency);
     
+    // OSC2 désactivé par défaut mais configuré en dent de scie
     oscillator2->setEnabled(false);
+    oscillator2->setWaveform(Waveform::SAW);  // Forme d'onde fixée en dent de scie
     oscillator2->setDetune(5.0f);
     oscillator2->setFrequency(frequency);
     
@@ -123,46 +125,43 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
     
     // Buffer temporaire mono pour les oscillateurs
     float monoBuffer[FRAMES_PER_BUFFER] = {0};
+    float osc2Buffer[FRAMES_PER_BUFFER] = {0};
     
-    // Vérifier si on est en release
+    // Vérifier si on est en release pour OSC1 uniquement
     bool inRelease = generator->envelope->isInRelease();
     
-    // Process oscillator 1
-    if (generator->oscillator1->isEnabled() || inRelease) {  // Continuer pendant la release
+    // Process oscillator 1 avec enveloppe
+    if (generator->oscillator1->isEnabled() || inRelease) {
         generator->oscillator1->processBuffer(monoBuffer, framesPerBuffer, SAMPLE_RATE);
+        // Appliquer l'enveloppe uniquement à OSC1
+        generator->envelope->processBuffer(monoBuffer, framesPerBuffer, SAMPLE_RATE);
     }
     
-    // Process oscillator 2 et mixer avec oscillator 1
-    float osc2Buffer[FRAMES_PER_BUFFER] = {0};
-    if (generator->oscillator2->isEnabled() || inRelease) {  // Continuer pendant la release
+    // Process oscillator 2 indépendamment (si activé via la checkbox)
+    if (generator->oscillator2->isEnabled()) {
         generator->oscillator2->processBuffer(osc2Buffer, framesPerBuffer, SAMPLE_RATE);
-        
-        // Mixer les deux oscillateurs
-        for (size_t i = 0; i < framesPerBuffer; ++i) {
-            monoBuffer[i] = (monoBuffer[i] + osc2Buffer[i]) * 0.5f;
-        }
     }
     
-    // Apply envelope
-    generator->envelope->processBuffer(monoBuffer, framesPerBuffer);
+    // Mixer les deux oscillateurs
+    for (size_t i = 0; i < framesPerBuffer; ++i) {
+        float mixedSample = monoBuffer[i];
+        if (generator->oscillator2->isEnabled()) {
+            mixedSample = (mixedSample + osc2Buffer[i]) * 0.5f;
+        }
+        generator->mixBuffer[i * NUM_CHANNELS] = mixedSample;
+        generator->mixBuffer[i * NUM_CHANNELS + 1] = mixedSample;
+    }
     
     // Apply volume
     float vol = generator->volume.load();
-    for (size_t i = 0; i < framesPerBuffer; ++i) {
-        monoBuffer[i] *= vol;
+    for (size_t i = 0; i < framesPerBuffer * NUM_CHANNELS; ++i) {
+        generator->mixBuffer[i] *= vol;
     }
     
-    // Convert mono to stereo
-    for (size_t i = 0; i < framesPerBuffer; ++i) {
-        for (size_t channel = 0; channel < NUM_CHANNELS; ++channel) {
-            generator->mixBuffer[i * NUM_CHANNELS + channel] = monoBuffer[i];
-        }
-    }
-    
-    // Apply delay (avant le filtre pour que les échos soient aussi filtrés)
+    // Apply delay
     generator->delay->processBuffer(generator->mixBuffer, framesPerBuffer, NUM_CHANNELS, SAMPLE_RATE);
     
-    // Apply filter (après le delay pour filtrer aussi les échos)
+    // Apply filter
     generator->filter->processBuffer(generator->mixBuffer, framesPerBuffer, NUM_CHANNELS, SAMPLE_RATE);
     
     // Copy to output buffer
@@ -173,17 +172,19 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
 
 void AudioGenerator::noteOn(int noteNumber) {
     // Calcul de la fréquence selon la formule : fréquence = 220 * 2^(numeroNote/12.0)
-    float freq = 220.0f * std::pow(2.0f, noteNumber / 12.0f);
+    float freq = 220.0f * std::pow(2.0f, static_cast<float>(noteNumber) / 12.0f);
     setFrequency(freq);
     
-    // Active uniquement OSC1 s'il n'est pas déjà actif
-    if (!isOsc1Enabled()) setOsc1Enabled(true);
+    // Active uniquement OSC1
+    if (!oscillator1->isEnabled()) {
+        oscillator1->setEnabled(true);
+    }
     
-    // Déclenche l'enveloppe
+    // Déclenche l'enveloppe (uniquement pour OSC1)
     envelope->noteOn();
 }
 
 void AudioGenerator::noteOff() {
-    // Déclenche la phase de release de l'enveloppe
+    // Déclenche la phase de release de l'enveloppe (uniquement pour OSC1)
     envelope->noteOff();
 }

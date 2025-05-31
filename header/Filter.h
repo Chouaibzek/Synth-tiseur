@@ -1,6 +1,7 @@
 #pragma once
 #include <atomic>
 #include <mutex>
+#include <vector>
 
 class Filter {
 public:
@@ -21,15 +22,23 @@ public:
 private:
     std::atomic<float> cutoff;
     std::atomic<float> resonance;
-    std::atomic<float> filterCoeff;
-    std::atomic<float> filterFeedback;
     
-    float* lastSample;    // Un par canal
-    float* lastOutput;    // Un par canal
-    size_t currentNumChannels;
+    // Paramètres internes du filtre
+    float a0, a1, a2;
+    float b1, b2;
     
-    // Mutex pour protéger les opérations sur les tableaux
-    mutable std::mutex bufferMutex;
+    // État du filtre par canal
+    struct FilterState {
+        float x1, x2;  // Entrées précédentes
+        float y1, y2;  // Sorties précédentes
+        
+        FilterState() : x1(0), x2(0), y1(0), y2(0) {}
+    };
+    
+    std::vector<FilterState> states;  // Un état par canal
+    
+    // Mutex pour protéger les opérations sur les états
+    mutable std::mutex stateMutex;
     
     void updateCoefficients(float sampleRate);
     void ensureChannelCapacity(size_t numChannels);

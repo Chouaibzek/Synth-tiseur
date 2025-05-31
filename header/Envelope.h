@@ -1,8 +1,6 @@
 #pragma once
-#include <chrono>
-#include <optional>
 #include <atomic>
-#include <mutex>
+#include <optional>
 
 class Envelope {
 public:
@@ -15,7 +13,7 @@ public:
     
     void noteOn();
     void noteOff();
-    void processBuffer(float* buffer, size_t numFrames);
+    void processBuffer(float* buffer, size_t numFrames, float sampleRate);
     
     bool isInRelease() const;
 
@@ -23,9 +21,9 @@ private:
     std::atomic<float> attackTime;
     std::atomic<float> releaseTime;
     
-    mutable std::mutex timeMutex;  // Protège les timepoints
-    std::chrono::steady_clock::time_point noteStartTime;
-    std::optional<std::chrono::steady_clock::time_point> noteReleaseTime;
+    double currentTimeInSeconds;  // Temps basé sur les samples
+    double noteStartTime;        // Temps de début de note
+    std::optional<double> noteReleaseTime;  // Temps de relâchement de note
     
-    float calculateEnvelope() const;
+    float calculateEnvelope(double time) const;
 };

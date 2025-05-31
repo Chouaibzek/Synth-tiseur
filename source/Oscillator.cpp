@@ -31,41 +31,46 @@ void Oscillator::setEnabled(bool en) {
 }
 
 float Oscillator::generateSine(float phase) {
-    return std::sin(phase);
+    return 0.5f * std::cos(phase);  // Amplitude normalisée à [-0.5, 0.5]
 }
 
 float Oscillator::generateSquare(float phase) {
-    return phase < M_PI ? 1.0f : -1.0f;
+    return phase < M_PI ? 0.5f : -0.5f;  // Amplitude normalisée à [-0.5, 0.5]
 }
 
 float Oscillator::generateSaw(float phase) {
-    return (phase / (2.0f * M_PI)) * 2.0f - 1.0f;
+    return ((phase / (2.0f * M_PI)) * 2.0f - 1.0f) * 0.5f;  // Amplitude normalisée à [-0.5, 0.5]
 }
 
 void Oscillator::processBuffer(float* buffer, size_t numFrames, float sampleRate) {
     // On ne vérifie plus enabled ici car la release doit continuer même si désactivé
     float actualFreq = frequency * (1.0f + detune / 100.0f);
-    float phaseIncrement = 2.0f * M_PI * actualFreq / sampleRate;
+    float phaseStep = 2.0f * M_PI * actualFreq / sampleRate;
+    float currentPhase = phase.load();  // Thread-safe phase loading
 
     for (size_t i = 0; i < numFrames; ++i) {
         float sample = 0.0f;
         
-        switch (waveform) {
+        switch (waveform.load()) {  // Thread-safe waveform loading
             case Waveform::SQUARE:
-                sample = generateSquare(phase);
+                sample = generateSquare(currentPhase);
                 break;
             case Waveform::SAW:
-                sample = generateSaw(phase);
+                sample = generateSaw(currentPhase);
                 break;
             default: // SINE
-                sample = generateSine(phase);
+                sample = generateSine(currentPhase);
         }
         
         buffer[i] += sample;
         
-        phase += phaseIncrement;
-        while (phase >= 2.0f * M_PI) {
-            phase -= 2.0f * M_PI;
+        currentPhase += phaseStep;
+        // Utilisation de fmod pour une meilleure précision numérique
+        currentPhase = std::fmod(currentPhase, 2.0f * M_PI);
+        if (currentPhase < 0) {
+            currentPhase += 2.0f * M_PI;  // Garantit une phase positive
         }
     }
+    
+    phase.store(currentPhase);  // Thread-safe phase storing
 }
