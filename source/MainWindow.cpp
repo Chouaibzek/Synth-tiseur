@@ -190,16 +190,12 @@ void MainWindow::renderSynthesizerUI() {
         audioRunning = true;
     }
     
-    // Colonnes pour une meilleure organisation
-    ImGui::Columns(2, "MainColumns", false);
-    ImGui::SetColumnWidth(0, windowWidth * 0.5f);
-    
-    // Colonne de gauche : Oscillateurs et Enveloppe
+    // Oscillators Section
     if (ImGui::CollapsingHeader("Oscillators", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.15f, 0.15f, 0.2f, 0.5f));
         ImGui::PushItemWidth(windowWidth * 0.4f);
         
-        // OSC1 Controls avec taille augmentée
+        // OSC1 Controls
         bool osc1Enabled = audioGenerator.isOsc1Enabled();
         if (ImGui::Checkbox("OSC1 Enable", &osc1Enabled)) {
             audioGenerator.setOsc1Enabled(osc1Enabled);
@@ -232,6 +228,9 @@ void MainWindow::renderSynthesizerUI() {
         ImGui::PopStyleColor();
     }
     
+    ImGui::Spacing();
+    
+    // Envelope Section
     if (ImGui::CollapsingHeader("Envelope", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.15f, 0.2f, 0.15f, 0.5f));
         ImGui::PushItemWidth(windowWidth * 0.4f);
@@ -250,9 +249,9 @@ void MainWindow::renderSynthesizerUI() {
         ImGui::PopStyleColor();
     }
     
-    // Colonne de droite : Filtre et Delay
-    ImGui::NextColumn();
+    ImGui::Spacing();
     
+    // Filter Section
     if (ImGui::CollapsingHeader("Filter", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.2f, 0.15f, 0.15f, 0.5f));
         ImGui::PushItemWidth(windowWidth * 0.4f);
@@ -271,6 +270,9 @@ void MainWindow::renderSynthesizerUI() {
         ImGui::PopStyleColor();
     }
     
+    ImGui::Spacing();
+    
+    // Delay Section
     if (ImGui::CollapsingHeader("Delay", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.15f, 0.15f, 0.2f, 0.5f));
         ImGui::PushItemWidth(windowWidth * 0.4f);
@@ -289,7 +291,9 @@ void MainWindow::renderSynthesizerUI() {
         ImGui::PopStyleColor();
     }
     
-    // Master Controls
+    ImGui::Spacing();
+    
+    // Master Section
     if (ImGui::CollapsingHeader("Master", ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.2f, 0.2f, 0.2f, 0.5f));
         ImGui::PushItemWidth(windowWidth * 0.4f);
@@ -308,9 +312,7 @@ void MainWindow::renderSynthesizerUI() {
         ImGui::PopStyleColor();
     }
     
-    ImGui::Columns(1);
-    
-    // Clavier virtuel en bas avec plus d'espace
+    // Clavier virtuel en bas
     ImGui::SetCursorPosY(windowHeight - 150);
     renderVirtualKeyboard();
     
