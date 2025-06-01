@@ -25,22 +25,18 @@ public:
     // Contrôles des oscillateurs
     void setOsc1Waveform(Waveform waveform) { oscillator1->setWaveform(waveform); }
     Waveform getOsc1Waveform() const { return oscillator1->getWaveform(); }
+    
+    void setOsc1FrequencyOffset(float offset) { oscillator1->setFrequencyOffset(offset); }
+    float getOsc1FrequencyOffset() const { return oscillator1->getFrequencyOffset(); }
+    
     void setOsc1Enabled(bool enabled) { 
         bool wasActive = isAnyOscillatorEnabled();
         oscillator1->setEnabled(enabled);
         updateEnvelopeState(wasActive);
     }
-    void setOsc1FrequencyOffset(float offset) { oscillator1->setDetune(offset); }
-    float getOsc1FrequencyOffset() const { return oscillator1->getDetune(); }
-    
-    void setOsc2Enabled(bool enabled) { 
-        bool wasActive = isAnyOscillatorEnabled();
-        oscillator2->setEnabled(enabled);
-        updateEnvelopeState(wasActive);
-    }
-    void setOsc2Detune(float detune) { oscillator2->setDetune(detune); }
-    float getOsc2Detune() const { return oscillator2->getDetune(); }
     bool isOsc1Enabled() const { return oscillator1->isEnabled(); }
+    
+    void setOsc2Enabled(bool enabled);  
     bool isOsc2Enabled() const { return oscillator2->isEnabled(); }
 
     // Contrôles d'enveloppe

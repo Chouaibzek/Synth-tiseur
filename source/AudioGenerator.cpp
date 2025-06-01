@@ -24,11 +24,11 @@ AudioGenerator::AudioGenerator()
     oscillator1->setWaveform(Waveform::SINE);
     oscillator1->setFrequency(frequency);
     
-    // OSC2 désactivé par défaut mais configuré en dent de scie
+    // OSC2 désactivé par défaut, fixé en dent de scie
     oscillator2->setEnabled(false);
-    oscillator2->setWaveform(Waveform::SAW);  // Forme d'onde fixée en dent de scie
-    oscillator2->setDetune(5.0f);
-    oscillator2->setFrequency(frequency);
+    oscillator2->setWaveform(Waveform::SAW);
+    oscillator2->setFrequency(frequency);  // Suit la fréquence initiale
+    oscillator2->setFrequencyOffset(0.0f); // Pas d'offset pour OSC2
     
     // Configuration initiale du filtre
     filter->setCutoff(20000.0f);  // Ouvrir complètement le filtre par défaut
@@ -46,7 +46,7 @@ void AudioGenerator::setFrequency(float freq) {
     if (freq >= 20.0f && freq <= 20000.0f) {
         frequency = freq;
         oscillator1->setFrequency(freq);
-        oscillator2->setFrequency(freq);
+        oscillator2->setFrequency(freq);  // OSC2 suit aussi la fréquence
     }
 }
 
@@ -137,7 +137,7 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
         generator->envelope->processBuffer(monoBuffer, framesPerBuffer, SAMPLE_RATE);
     }
     
-    // Process oscillator 2 indépendamment (si activé via la checkbox)
+    // Process oscillator 2 sans enveloppe
     if (generator->oscillator2->isEnabled()) {
         generator->oscillator2->processBuffer(osc2Buffer, framesPerBuffer, SAMPLE_RATE);
     }
@@ -146,7 +146,13 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
     for (size_t i = 0; i < framesPerBuffer; ++i) {
         float mixedSample = monoBuffer[i];
         if (generator->oscillator2->isEnabled()) {
-            mixedSample = (mixedSample + osc2Buffer[i]) * 0.5f;
+            if (generator->oscillator1->isEnabled() || generator->envelope->isInRelease()) {
+                // Si les deux oscillateurs sont actifs, on fait la moyenne
+                mixedSample = (mixedSample + osc2Buffer[i]) * 0.5f;
+            } else {
+                // Si seul OSC2 est actif, on prend son signal tel quel
+                mixedSample = osc2Buffer[i];
+            }
         }
         generator->mixBuffer[i * NUM_CHANNELS] = mixedSample;
         generator->mixBuffer[i * NUM_CHANNELS + 1] = mixedSample;
@@ -171,20 +177,28 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
 }
 
 void AudioGenerator::noteOn(int noteNumber) {
-    // Calcul de la fréquence selon la formule : fréquence = 220 * 2^(numeroNote/12.0)
-    float freq = 220.0f * std::pow(2.0f, static_cast<float>(noteNumber) / 12.0f);
+    // Calcul de la fréquence selon la note MIDI
+    float freq = 220.0f * std::pow(2.0f, (noteNumber - 57) / 12.0f);
     setFrequency(freq);
     
-    // Active uniquement OSC1
-    if (!oscillator1->isEnabled()) {
-        oscillator1->setEnabled(true);
-    }
+    oscillator1->setEnabled(true);
+    oscillator1->setNoteOn(true);
     
-    // Déclenche l'enveloppe (uniquement pour OSC1)
+    if (oscillator2->isEnabled()) {  // Si la checkbox OSC2 est cochée
+        oscillator2->setNoteOn(true);  // Active le son mais garde l'état enabled
+    }
     envelope->noteOn();
 }
 
 void AudioGenerator::noteOff() {
-    // Déclenche la phase de release de l'enveloppe (uniquement pour OSC1)
+    oscillator1->setNoteOn(false);
+    oscillator2->setNoteOn(false);  // Arrête le son mais garde l'état enabled
     envelope->noteOff();
+}
+
+void AudioGenerator::setOsc2Enabled(bool enabled) {
+    bool wasActive = isAnyOscillatorEnabled();
+    oscillator2->setEnabled(enabled);  // On stocke l'état de la checkbox
+    oscillator2->setNoteOn(false);    // On s'assure que le son est coupé initialement
+    updateEnvelopeState(wasActive);
 }

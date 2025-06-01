@@ -14,24 +14,29 @@ public:
     
     // Paramètres
     void setFrequency(float freq);
-    void setDetune(float detune);
-    void setWaveform(Waveform waveform);
-    void setEnabled(bool enabled);
-    
-    // Getters
     float getFrequency() const { return frequency.load(); }
-    float getDetune() const { return detune.load(); }
+    
+    void setFrequencyOffset(float offset);
+    float getFrequencyOffset() const { return frequencyOffset.load(); }
+    
+    void setWaveform(Waveform wf);
     Waveform getWaveform() const { return waveform.load(); }
+    
+    void setEnabled(bool en);
     bool isEnabled() const { return enabled.load(); }
+    
+    void setNoteOn(bool on);  // Nouveau : contrôle l'état de la note
+    bool isNoteOn() const { return noteOn.load(); }
     
     // Traitement audio
     void processBuffer(float* buffer, size_t numFrames, float sampleRate);
     
 private:
     std::atomic<float> frequency;
-    std::atomic<float> detune;
+    std::atomic<float> frequencyOffset;  // Nouveau : offset de fréquence en Hz
     std::atomic<Waveform> waveform;
     std::atomic<bool> enabled;
+    std::atomic<bool> noteOn;  // Nouveau : état de la note
     std::atomic<float> phase;  // Protection de la phase
     
     // Fonctions de génération
