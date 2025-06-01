@@ -11,7 +11,9 @@ Un synthétiseur soustractif modulaire implémenté en C++ avec SDL3, PortAudio 
     - Formes d'onde : Sinus, Carré, Dent de scie
     - Contrôlé par l'enveloppe AR
     - Frequency offset : -5Hz à +5Hz
-    - Activable/désactivable via checkbox
+    - Activation/désactivation via checkbox :
+        * Quand désactivé : pas de son, touches sans effet
+        * Quand activé : réagit aux touches avec enveloppe AR
     - Fréquence basée sur les touches du clavier virtuel
     - Amplitude normalisée : [-0.5, 0.5]
 
@@ -19,8 +21,9 @@ Un synthétiseur soustractif modulaire implémenté en C++ avec SDL3, PortAudio 
     - Forme d'onde fixe en dent de scie
     - Suit la fréquence du clavier (même note que OSC1)
     - Pas de frequency offset
-    - Activable/désactivable via checkbox
-    - Pas d'enveloppe AR
+    - Activation/désactivation via checkbox :
+        * Quand désactivé : pas de son, touches sans effet
+        * Quand activé : réagit aux touches sans enveloppe
     - Amplitude normalisée : [-0.5, 0.5]
 
 ### Module de Modulation

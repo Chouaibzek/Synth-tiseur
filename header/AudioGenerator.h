@@ -29,14 +29,10 @@ public:
     void setOsc1FrequencyOffset(float offset) { oscillator1->setFrequencyOffset(offset); }
     float getOsc1FrequencyOffset() const { return oscillator1->getFrequencyOffset(); }
     
-    void setOsc1Enabled(bool enabled) { 
-        bool wasActive = isAnyOscillatorEnabled();
-        oscillator1->setEnabled(enabled);
-        updateEnvelopeState(wasActive);
-    }
+    void setOsc1Enabled(bool enabled);
     bool isOsc1Enabled() const { return oscillator1->isEnabled(); }
     
-    void setOsc2Enabled(bool enabled);  
+    void setOsc2Enabled(bool enabled);
     bool isOsc2Enabled() const { return oscillator2->isEnabled(); }
 
     // Contrôles d'enveloppe

@@ -181,13 +181,14 @@ void AudioGenerator::noteOn(int noteNumber) {
     float freq = 220.0f * std::pow(2.0f, (noteNumber - 57) / 12.0f);
     setFrequency(freq);
     
-    oscillator1->setEnabled(true);
-    oscillator1->setNoteOn(true);
+    if (oscillator1->isEnabled()) {  // On vérifie si OSC1 est activé via sa checkbox
+        oscillator1->setNoteOn(true);
+        envelope->noteOn();
+    }
     
     if (oscillator2->isEnabled()) {  // Si la checkbox OSC2 est cochée
         oscillator2->setNoteOn(true);  // Active le son mais garde l'état enabled
     }
-    envelope->noteOn();
 }
 
 void AudioGenerator::noteOff() {
@@ -197,8 +198,14 @@ void AudioGenerator::noteOff() {
 }
 
 void AudioGenerator::setOsc2Enabled(bool enabled) {
-    bool wasActive = isAnyOscillatorEnabled();
     oscillator2->setEnabled(enabled);  // On stocke l'état de la checkbox
     oscillator2->setNoteOn(false);    // On s'assure que le son est coupé initialement
-    updateEnvelopeState(wasActive);
+}
+
+void AudioGenerator::setOsc1Enabled(bool enabled) {
+    oscillator1->setEnabled(enabled);  // On stocke l'état de la checkbox
+    if (!enabled) {
+        oscillator1->setNoteOn(false);  // On coupe le son si désactivé
+        envelope->noteOff();            // On déclenche le release
+    }
 }
