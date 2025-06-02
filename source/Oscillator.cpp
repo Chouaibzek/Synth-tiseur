@@ -36,7 +36,7 @@ void Oscillator::setNoteOn(bool on) {
 }
 
 float Oscillator::generateSine(float phase) {
-    return 0.7f * std::cos(phase);  // Amplitude augmentée pour le sinus
+    return 0.5f * std::cos(phase);  // Amplitude normalisée à [-0.5, 0.5]
 }
 
 float Oscillator::generateSquare(float phase) {
