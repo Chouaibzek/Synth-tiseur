@@ -237,7 +237,7 @@ void MainWindow::renderSynthesizerUI() {
         }
         
         float osc1Offset = audioGenerator.getOsc1FrequencyOffset();
-        if (ImGui::SliderFloat("Frequency Offset##OSC1", &osc1Offset, -5.0f, 5.0f, "%.1f Hz")) {
+        if (ImGui::SliderFloat("Frequency Offset##OSC1", &osc1Offset, -5.0f, 5.0f, "%.3f Hz")) {
             audioGenerator.setOsc1FrequencyOffset(osc1Offset);
         }
         
@@ -314,7 +314,7 @@ void MainWindow::renderSynthesizerUI() {
         }
         
         float delayMix = audioGenerator.getDelayMix();
-        if (ImGui::SliderFloat("Mix", &delayMix, 0.0f, 1.0f, "%.2f")) {
+        if (ImGui::SliderFloat("Mix", &delayMix, 0.0f, 1.0f, "%.3f")) {
             audioGenerator.setDelayMix(delayMix);
         }
         
