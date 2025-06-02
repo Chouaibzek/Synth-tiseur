@@ -177,17 +177,20 @@ int AudioGenerator::process(const void* inputBuffer, void* outputBuffer,
 }
 
 void AudioGenerator::noteOn(int noteNumber) {
-    // Calcul de la fréquence selon la note MIDI
-    float freq = 220.0f * std::pow(2.0f, (noteNumber - 57) / 12.0f);
-    setFrequency(freq);
-    
-    if (oscillator1->isEnabled()) {  // On vérifie si OSC1 est activé via sa checkbox
-        oscillator1->setNoteOn(true);
-        envelope->noteOn();
-    }
-    
-    if (oscillator2->isEnabled()) {  // Si la checkbox OSC2 est cochée
-        oscillator2->setNoteOn(true);  // Active le son mais garde l'état enabled
+    // Calcul de la fréquence selon la formule spécifiée : 220 * 2^(numeroNote/12.0)
+    // où numeroNote varie de 0 à 11
+    if (noteNumber >= 0 && noteNumber < 12) {
+        float freq = 220.0f * std::pow(2.0f, noteNumber / 12.0f);
+        setFrequency(freq);
+        
+        if (oscillator1->isEnabled()) {
+            oscillator1->setNoteOn(true);
+            envelope->noteOn();
+        }
+        
+        if (oscillator2->isEnabled()) {
+            oscillator2->setNoteOn(true);
+        }
     }
 }
 
